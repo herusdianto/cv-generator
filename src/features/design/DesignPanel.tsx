@@ -1,0 +1,299 @@
+import { useId } from 'react';
+import { arrayMove } from '@dnd-kit/sortable';
+import { Check, Eye, EyeOff, GripVertical } from 'lucide-react';
+import { getDictionary, LOCALES, type Locale } from '../../i18n';
+import { PAPER_SIZES } from '../../schema/cv.schema';
+import { useCvStore } from '../../store/useCvStore';
+import type { CVMeta, PaperSize, SectionKey, TemplateKey } from '../../types/cv';
+import { SortableItem, SortableList } from '../editor/SortableList';
+import { FONTS, TEMPLATES } from '../templates';
+import { MODERN_SIDEBAR } from '../templates/Modern';
+import { orderedSections } from '../templates/sections';
+
+const ACCENTS = ['#1f4e79', '#0f766e', '#4338ca', '#7e22ce', '#b91c1c', '#c2410c', '#334155', '#111111'];
+const UI_LABELS = getDictionary('en').sections;
+
+/** Layout and theme settings. These live in `meta` and go straight to the store (not the content form). */
+export function DesignPanel({ meta }: { meta: CVMeta }) {
+  const setMeta = useCvStore((s) => s.setMeta);
+  const setTheme = (theme: Partial<CVMeta['theme']>) => setMeta({ theme: { ...meta.theme, ...theme } });
+  const ids = { color: useId(), font: useId(), size: useId(), spacing: useId(), paper: useId(), locale: useId() };
+
+  return (
+    <div className="space-y-5">
+      <fieldset>
+        <legend className="label">Template</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {TEMPLATES.map((tpl) => {
+            const active = tpl.key === meta.template;
+            return (
+              <button
+                key={tpl.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMeta({ template: tpl.key })}
+                className={`rounded-lg border p-2 text-left transition ${
+                  active ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-neutral-200 hover:border-neutral-300'
+                }`}
+              >
+                <TemplateThumb template={tpl.key} accent={meta.theme.accent} />
+                <span className="mt-1.5 block text-xs font-semibold text-neutral-800">{tpl.name}</span>
+                <span className="block text-[11px] leading-snug text-neutral-500">{tpl.description}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="label">Accent color</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          {ACCENTS.map((color) => {
+            const active = color.toLowerCase() === meta.theme.accent.toLowerCase();
+            return (
+              <button
+                key={color}
+                type="button"
+                aria-label={`Accent ${color}`}
+                aria-pressed={active}
+                onClick={() => setTheme({ accent: color })}
+                className="grid size-7 place-items-center rounded-full ring-offset-2 transition hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-neutral-400"
+                style={{ background: color }}
+              >
+                {active && <Check className="size-3.5 text-white" />}
+              </button>
+            );
+          })}
+          <label htmlFor={ids.color} className="ml-1 flex items-center gap-1.5 text-xs text-neutral-600">
+            <input
+              id={ids.color}
+              type="color"
+              value={meta.theme.accent}
+              onChange={(e) => setTheme({ accent: e.target.value })}
+              className="size-7 cursor-pointer rounded border border-neutral-300 bg-white p-0.5"
+            />
+            Custom
+          </label>
+        </div>
+      </fieldset>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor={ids.font} className="label">
+            Font
+          </label>
+          <select
+            id={ids.font}
+            className="input"
+            value={meta.theme.font}
+            onChange={(e) => setTheme({ font: e.target.value })}
+          >
+            {FONTS.map((f) => (
+              <option key={f.key} value={f.key}>
+                {f.key}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={ids.paper} className="label">
+            Paper size
+          </label>
+          <select
+            id={ids.paper}
+            className="input"
+            value={meta.paperSize}
+            onChange={(e) => setMeta({ paperSize: e.target.value as PaperSize })}
+          >
+            {PAPER_SIZES.map((size) => (
+              <option key={size}>{size}</option>
+            ))}
+          </select>
+        </div>
+        <Slider
+          id={ids.size}
+          label="Font size"
+          value={meta.theme.fontSize}
+          display={`${meta.theme.fontSize} pt`}
+          min={8}
+          max={12}
+          step={0.5}
+          onChange={(v) => setTheme({ fontSize: v })}
+        />
+        <Slider
+          id={ids.spacing}
+          label="Line spacing"
+          value={meta.theme.lineHeight}
+          display={meta.theme.lineHeight.toFixed(2)}
+          min={1.2}
+          max={1.8}
+          step={0.05}
+          onChange={(v) => setTheme({ lineHeight: v })}
+        />
+        <div className="col-span-2">
+          <label htmlFor={ids.locale} className="label">
+            CV language
+          </label>
+          <select
+            id={ids.locale}
+            className="input"
+            value={meta.locale}
+            onChange={(e) => setMeta({ locale: e.target.value as Locale })}
+          >
+            {LOCALES.map((l) => (
+              <option key={l.key} value={l.key}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-neutral-500">Translates headings, months, and “Present” on the CV.</p>
+        </div>
+      </div>
+
+      <SectionOrder meta={meta} onChange={setMeta} />
+    </div>
+  );
+}
+
+function Slider(props: {
+  id: string;
+  label: string;
+  value: number;
+  display: string;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={props.id} className="label flex justify-between">
+        {props.label}
+        <span className="tabular-nums text-neutral-500">{props.display}</span>
+      </label>
+      <input
+        id={props.id}
+        type="range"
+        min={props.min}
+        max={props.max}
+        step={props.step}
+        value={props.value}
+        onChange={(e) => props.onChange(Number(e.target.value))}
+        className="w-full accent-indigo-600"
+      />
+    </div>
+  );
+}
+
+function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Partial<CVMeta>) => void }) {
+  const order = orderedSections(meta.sectionOrder);
+  const toggle = (key: SectionKey) =>
+    onChange({
+      hiddenSections: meta.hiddenSections.includes(key)
+        ? meta.hiddenSections.filter((k) => k !== key)
+        : [...meta.hiddenSections, key],
+    });
+
+  return (
+    <fieldset>
+      <legend className="label">Sections</legend>
+      <p className="mb-2 text-xs text-neutral-500">
+        Drag to reorder, click the eye to hide.
+        {meta.template === 'modern' && ' In Modern, skills, languages, and certifications stay in the sidebar.'}
+      </p>
+      <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+        <SortableList ids={order} onMove={(from, to) => onChange({ sectionOrder: arrayMove(order, from, to) })}>
+          {order.map((key) => {
+            const hidden = meta.hiddenSections.includes(key);
+            return (
+              <SortableItem key={key} id={key}>
+                {(handle) => (
+                  <div className="flex items-center gap-1 bg-white px-1.5 py-1">
+                    <button
+                      type="button"
+                      aria-label={`Drag to reorder ${UI_LABELS[key]}`}
+                      className="cursor-grab touch-none rounded p-1 text-neutral-400 hover:bg-neutral-100 active:cursor-grabbing"
+                      {...handle}
+                    >
+                      <GripVertical className="size-4" />
+                    </button>
+                    <span className={`flex-1 text-sm ${hidden ? 'text-neutral-400 line-through' : 'text-neutral-800'}`}>
+                      {UI_LABELS[key]}
+                      {meta.template === 'modern' && MODERN_SIDEBAR.includes(key) && (
+                        <span className="ml-1.5 text-xs text-neutral-400">sidebar</span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggle(key)}
+                      aria-pressed={hidden}
+                      aria-label={hidden ? `Show ${UI_LABELS[key]}` : `Hide ${UI_LABELS[key]}`}
+                      className="rounded p-1 text-neutral-500 hover:bg-neutral-100"
+                    >
+                      {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                )}
+              </SortableItem>
+            );
+          })}
+        </SortableList>
+      </div>
+    </fieldset>
+  );
+}
+
+/** Tiny schematic of each layout for the template picker. */
+function TemplateThumb({ template, accent }: { template: TemplateKey; accent: string }) {
+  const line = (w: string, dark = false) => (
+    <div className={`h-[3px] rounded-full ${dark ? 'bg-neutral-500' : 'bg-neutral-200'}`} style={{ width: w }} />
+  );
+  return (
+    <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
+      {template === 'modern' ? (
+        <div className="grid h-full grid-cols-[34%_66%]">
+          <div className="space-y-1 p-1.5" style={{ background: `color-mix(in srgb, ${accent} 12%, white)` }}>
+            <div className="mx-auto size-3 rounded-full bg-neutral-300" />
+            {line('80%')}
+            {line('60%')}
+            {line('70%')}
+          </div>
+          <div className="space-y-1 p-1.5">
+            {line('70%', true)}
+            <div className="h-[3px] w-1/2 rounded-full" style={{ background: accent }} />
+            {line('90%')}
+            {line('85%')}
+            {line('90%')}
+          </div>
+        </div>
+      ) : template === 'minimal' ? (
+        <div className="space-y-1.5 p-2">
+          {line('55%', true)}
+          {line('35%')}
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid grid-cols-[25%_75%] gap-1">
+              <div className="h-[3px] rounded-full" style={{ background: accent }} />
+              <div className="space-y-1">
+                {line('90%')}
+                {line('75%')}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-1 p-2">
+          {line('60%', true)}
+          <div className="h-[3px] w-2/5 rounded-full" style={{ background: accent }} />
+          <div className="h-px w-full" style={{ background: accent }} />
+          {[0, 1].map((i) => (
+            <div key={i} className="space-y-1 pt-0.5">
+              <div className="h-[3px] w-1/3 rounded-full" style={{ background: accent }} />
+              {line('95%')}
+              {line('85%')}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

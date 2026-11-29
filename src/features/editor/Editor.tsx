@@ -1,0 +1,134 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Award,
+  Briefcase,
+  ChevronRight,
+  FolderGit2,
+  GraduationCap,
+  Languages,
+  Palette,
+  Sparkles,
+  Text,
+  User,
+  type LucideIcon,
+} from 'lucide-react';
+import { cvSchema } from '../../schema/cv.schema';
+import { useCvStore } from '../../store/useCvStore';
+import type { CV } from '../../types/cv';
+import { DesignPanel } from '../design/DesignPanel';
+import {
+  BasicsSection,
+  CertificationsSection,
+  EducationSection,
+  ExperienceSection,
+  LanguagesSection,
+  ProjectsSection,
+  SkillsSection,
+  SummarySection,
+} from './sections';
+
+const SYNC_DELAY_MS = 250;
+
+/**
+ * One form for the whole CV. Values flow one way: form -> store (debounced) -> preview + localStorage.
+ * When the CV is replaced from outside (import, new, sample), App remounts this component.
+ */
+export function Editor() {
+  const updateContent = useCvStore((s) => s.updateContent);
+  const [defaultValues] = useState(() => useCvStore.getState().cv!);
+  const form = useForm<CV>({ defaultValues, resolver: zodResolver(cvSchema), mode: 'onChange' });
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const sync = () => updateContent(structuredClone(form.getValues()));
+    const subscription = form.watch(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        sync();
+      }, SYNC_DELAY_MS);
+    });
+    // Apply a pending edit right away before printing (so the PDF is current) and when leaving the page
+    // (so it is saved). Capture listeners on window run before App's normal beforeprint handler,
+    // which reads the store to set the PDF file name.
+    const flush = () => {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      timer = undefined;
+      flushSync(sync);
+    };
+    window.addEventListener('beforeprint', flush, { capture: true });
+    window.addEventListener('pagehide', flush);
+    return () => {
+      subscription.unsubscribe();
+      window.clearTimeout(timer);
+      window.removeEventListener('beforeprint', flush, { capture: true });
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [form, updateContent]);
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={(e) => e.preventDefault()} className="divide-y divide-neutral-200" noValidate>
+        <Section icon={Palette} title="Design">
+          <DesignSection />
+        </Section>
+        <Section icon={User} title="Personal info" defaultOpen>
+          <BasicsSection />
+        </Section>
+        <Section icon={Text} title="Summary">
+          <SummarySection />
+        </Section>
+        <Section icon={Briefcase} title="Experience">
+          <ExperienceSection />
+        </Section>
+        <Section icon={GraduationCap} title="Education">
+          <EducationSection />
+        </Section>
+        <Section icon={Sparkles} title="Skills">
+          <SkillsSection />
+        </Section>
+        <Section icon={FolderGit2} title="Projects">
+          <ProjectsSection />
+        </Section>
+        <Section icon={Award} title="Certifications">
+          <CertificationsSection />
+        </Section>
+        <Section icon={Languages} title="Languages">
+          <LanguagesSection />
+        </Section>
+      </form>
+    </FormProvider>
+  );
+}
+
+function DesignSection() {
+  const meta = useCvStore((s) => s.cv?.meta);
+  return meta ? <DesignPanel meta={meta} /> : null;
+}
+
+function Section({
+  icon: Icon,
+  title,
+  defaultOpen,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details open={defaultOpen} className="group">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-5 py-3.5 text-sm font-semibold text-neutral-800 select-none hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 text-neutral-400 transition group-open:rotate-90" />
+        <Icon className="size-4 text-indigo-600" />
+        {title}
+      </summary>
+      <div className="px-5 pt-1 pb-5">{children}</div>
+    </details>
+  );
+}

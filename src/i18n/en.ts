@@ -16,6 +16,7 @@ export const en: CvDictionary = {
   phone: 'Phone',
   email: 'Email',
   address: 'Address',
+  yearsOfExperience: 'years of experience',
   gpa: 'GPA',
   tech: 'Tech',
   yourName: 'Your Name',

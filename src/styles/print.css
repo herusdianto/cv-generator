@@ -38,6 +38,47 @@
   --cv-wave-2: var(--cv-accent);
   --cv-wave-hi: color-mix(in srgb, var(--cv-accent) 50%, #fff);
 }
+/* Sidebar on the right instead of the left. */
+.cv-sidebar.cv-right {
+  background-image: linear-gradient(to left, var(--cv-side-bg) 0 var(--cv-side-w), transparent var(--cv-side-w));
+}
+/* Creative: dark right panel. */
+.cv-creative {
+  --cv-side-w: 36%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 8%, #262626);
+  /* Lighter accent that stays readable on the dark panel. */
+  --cv-hi: color-mix(in srgb, var(--cv-accent) 55%, #fff);
+}
+/* Frame: dark frame around a white card (the card is drawn by the template on screen). */
+.cv-frame {
+  padding: 7mm;
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 55%, #0f172a);
+  --cv-frame-dark: var(--cv-side-bg);
+  --cv-frame-light: color-mix(in srgb, var(--cv-accent) 45%, #fff);
+}
+/* Slate: dark left sidebar. */
+.cv-slate {
+  padding: 12mm 0;
+  --cv-side-w: 35%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 6%, #2a2a2a);
+  --cv-hi: color-mix(in srgb, var(--cv-accent) 55%, #fff);
+}
+/* Studio: dark left column on a warm page. */
+.cv-studio {
+  padding: 12mm 0;
+  --cv-side-w: 44%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 25%, #232a36);
+  --cv-page-bg: color-mix(in srgb, var(--cv-accent) 5%, #ebe5d9);
+  background-color: var(--cv-page-bg) !important;
+}
+/* Arch: warm page; --cv-arch is the tan used for the circle and the profile panel. */
+.cv-arch {
+  padding: 12mm 0;
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 4%, #f2ede5);
+  --cv-arch: color-mix(in srgb, var(--cv-accent) 14%, #d3c9b6);
+}
 /* Bold tints the whole page, using the same full-height layer at 100% width. */
 .cv-bold {
   --cv-side-w: 100%;
@@ -123,6 +164,34 @@
     width: var(--cv-side-w);
     background: var(--cv-side-bg);
     z-index: -1;
+  }
+  .cv-sidebar.cv-right::before {
+    left: auto;
+    right: 0;
+  }
+  /* Frame: the white card repeats on every printed page, inset from the dark frame. */
+  .cv-frame::after {
+    content: '';
+    position: fixed;
+    inset: 5mm;
+    border-radius: 3mm;
+    background: #fff;
+    z-index: -1;
+  }
+  /* Studio: the warm page tint repeats on every printed page, under the dark column. */
+  .cv-studio {
+    background-color: transparent !important;
+  }
+  .cv-studio::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: var(--cv-page-bg);
+    z-index: -2;
+  }
+  .cv-frame-card {
+    background: transparent !important;
+    min-height: 0 !important;
   }
 
   .avoid-break {

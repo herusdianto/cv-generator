@@ -18,7 +18,7 @@ A static web app (no backend) for building a CV through a form, seeing a live pr
 | Per-section CV form | Personal info, summary, work experience, education, skills, projects, certifications, languages, links |
 | Dynamic items | Add, remove, and reorder items (drag & drop) in each section |
 | Live preview | A4 view next to the form, updates as you type |
-| 6 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page), *Wave* (dark page, curved header, skill bars) |
+| 11 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page), *Wave* (dark page, curved header, skill bars), *Creative* (vertical headings, accent band, dark panel, years of experience), *Frame* (white card in a dark frame), *Slate* (dark sidebar with accent diagonal), *Studio* (photo-topped dark column, stacked years), *Arch* (round photo, serif type, arch panel) |
 | PDF export | A4/Letter size, clean margins, selectable text |
 | Autosave | To `localStorage`, so data survives a page reload |
 | JSON import/export | Backup and moving between devices |
@@ -116,7 +116,8 @@ interface CV {
   id: string;
   meta: {
     title: string;
-    template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold' | 'wave';
+    template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold' | 'wave'
+      | 'creative' | 'frame' | 'slate' | 'studio' | 'arch';
     paperSize: 'A4' | 'Letter';
     theme: { accent: string; font: string; fontSize: number; lineHeight: number };  // fontSize in pt
     sectionOrder: SectionKey[];
@@ -186,10 +187,11 @@ cv-generator/
     │   │   ├── sections.ts       # filled items, visible section order
     │   │   ├── shared.tsx        # section bodies reused by templates
     │   │   ├── icons.ts, Icon.tsx # small icons shared with the PDF
-    │   │   ├── Classic.tsx, Modern.tsx, Minimal.tsx, Timeline.tsx, Bold.tsx, Wave.tsx
+    │   │   ├── Classic, Modern, Minimal, Timeline, Bold, Wave, Creative, Frame, Slate, Studio, Arch (.tsx)
     │   ├── export/
     │   │   ├── printPdf.ts       # option A + PDF file name on beforeprint
-    │   │   ├── pdf/              # option B: react-pdf templates, fonts, download (lazy-loaded)
+    │   │   ├── pdf/              # option B (lazy-loaded): CvPdfDocument + moreTemplates (templates),
+    │   │   │                     #   common (shared pieces), fonts, downloadPdf
     │   │   └── jsonIO.ts         # JSON import/export
     │   └── toolbar/
     │       ├── Toolbar.tsx

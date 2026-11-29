@@ -1,9 +1,14 @@
 import type { ComponentType } from 'react';
 import type { CV, TemplateKey } from '../../types/cv';
+import { ArchTemplate } from './Arch';
 import { BoldTemplate } from './Bold';
 import { ClassicTemplate } from './Classic';
+import { CreativeTemplate } from './Creative';
+import { FrameTemplate } from './Frame';
 import { MinimalTemplate } from './Minimal';
 import { ModernTemplate } from './Modern';
+import { SlateTemplate } from './Slate';
+import { StudioTemplate } from './Studio';
 import { TimelineTemplate } from './Timeline';
 import { WaveTemplate } from './Wave';
 
@@ -58,6 +63,41 @@ export const TEMPLATES: TemplateDefinition[] = [
     description: 'Dark page, curved header, skill bars',
     Component: WaveTemplate,
     paperClassName: 'cv-sidebar cv-wave',
+  },
+  {
+    key: 'creative',
+    name: 'Creative',
+    description: 'Vertical headings, accent band, dark panel',
+    Component: CreativeTemplate,
+    paperClassName: 'cv-pad-y cv-sidebar cv-right cv-creative',
+  },
+  {
+    key: 'frame',
+    name: 'Frame',
+    description: 'White card in a dark frame, skill bars',
+    Component: FrameTemplate,
+    paperClassName: 'cv-sidebar cv-frame',
+  },
+  {
+    key: 'slate',
+    name: 'Slate',
+    description: 'Dark sidebar with accent diagonal',
+    Component: SlateTemplate,
+    paperClassName: 'cv-sidebar cv-slate',
+  },
+  {
+    key: 'studio',
+    name: 'Studio',
+    description: 'Photo-topped dark column, warm page',
+    Component: StudioTemplate,
+    paperClassName: 'cv-sidebar cv-studio',
+  },
+  {
+    key: 'arch',
+    name: 'Arch',
+    description: 'Round photo, serif type, arch panel',
+    Component: ArchTemplate,
+    paperClassName: 'cv-sidebar cv-arch',
   },
 ];
 

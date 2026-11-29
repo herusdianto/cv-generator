@@ -8,6 +8,10 @@ export const SIDEBAR_SECTIONS: Partial<Record<TemplateKey, readonly SectionKey[]
   timeline: ['education', 'skills', 'languages', 'certifications'],
   bold: ['skills', 'languages'],
   wave: ['skills', 'languages', 'certifications'],
+  creative: ['skills', 'languages', 'certifications'],
+  frame: ['skills', 'languages', 'certifications'],
+  slate: ['education', 'languages', 'certifications'],
+  studio: ['education', 'certifications'],
 };
 
 export interface ContactEntry {
@@ -32,6 +36,28 @@ export function contactEntries(cv: CV): ContactEntry[] {
 
 /** Two-column contact grids give long entries (usually the email) a full row. */
 export const isLongContact = (entry: ContactEntry) => entry.text.length > 18;
+
+/**
+ * Whole years from the earliest experience start to the latest end (or today for current roles).
+ * Returns 0 when there are no dated roles.
+ */
+export function yearsOfExperience(cv: CV, now = new Date()): number {
+  const toMonths = (ym: string) => {
+    const m = /^(\d{4})-(\d{2})$/.exec(ym);
+    return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null;
+  };
+  const nowMonths = now.getFullYear() * 12 + now.getMonth();
+  let first = Infinity;
+  let last = -Infinity;
+  for (const e of cv.experience) {
+    const start = toMonths(e.startDate);
+    if (start === null) continue;
+    const end = e.current ? nowMonths : (toMonths(e.endDate) ?? start);
+    first = Math.min(first, start);
+    last = Math.max(last, end);
+  }
+  return Number.isFinite(first) ? Math.max(0, Math.floor((last - first) / 12)) : 0;
+}
 
 /** Items worth printing in each list section (blank items added in the editor are skipped). */
 export const filledItems = {

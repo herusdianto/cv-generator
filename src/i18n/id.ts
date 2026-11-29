@@ -16,6 +16,7 @@ export const id: CvDictionary = {
   phone: 'Telepon',
   email: 'Email',
   address: 'Alamat',
+  yearsOfExperience: 'tahun pengalaman',
   gpa: 'IPK',
   tech: 'Teknologi',
   yourName: 'Nama Anda',

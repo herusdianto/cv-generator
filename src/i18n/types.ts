@@ -9,6 +9,8 @@ export interface CvDictionary {
   phone: string;
   email: string;
   address: string;
+  /** Follows a number, e.g. "8+ years of experience". */
+  yearsOfExperience: string;
   gpa: string;
   tech: string;
   yourName: string;

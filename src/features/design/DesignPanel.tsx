@@ -262,7 +262,94 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
   );
   return (
     <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
-      {template === 'wave' ? (
+      {template === 'creative' ? (
+        <div className="grid h-full grid-cols-[62%_38%]">
+          <div className="space-y-1 p-1.5">
+            <div className="h-[6px] w-4/5 rounded-sm bg-neutral-700" />
+            <div className="h-[4px] w-1/2" style={{ background: accent }} />
+            {line('90%')}
+            <div className="-ml-1.5 space-y-1 px-1.5 py-1" style={{ background: accent }}>
+              <div className="h-[3px] w-4/5 rounded-full bg-white/80" />
+              <div className="h-[3px] w-3/5 rounded-full bg-white/60" />
+            </div>
+            {line('85%')}
+          </div>
+          <div className="space-y-1 bg-neutral-800 p-1.5">
+            <div className="mx-auto size-4" style={{ background: accent, clipPath: 'polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%)' }} />
+            <div className="h-[3px] w-3/4 rounded-full" style={{ background: accent }} />
+            <div className="h-[3px] w-4/5 rounded-full bg-white/40" />
+          </div>
+        </div>
+      ) : template === 'frame' ? (
+        <div className="h-full p-1" style={{ background: `color-mix(in srgb, ${accent} 55%, #0f172a)` }}>
+          <div className="grid h-full grid-cols-[38%_62%] rounded-sm bg-white">
+            <div className="space-y-1 p-1">
+              <div className="mx-auto size-3.5 rounded-full bg-neutral-300" />
+              {line('80%')}
+              <div className="h-[2px] w-3/5" style={{ background: `color-mix(in srgb, ${accent} 45%, #fff)` }} />
+            </div>
+            <div className="space-y-1 border-l border-neutral-400 p-1">
+              {line('70%', true)}
+              <div className="h-[4px] w-4/5 rounded-r-full" style={{ background: `color-mix(in srgb, ${accent} 55%, #0f172a)` }} />
+              {line('90%')}
+              <div className="h-[4px] w-4/5 rounded-r-full" style={{ background: `color-mix(in srgb, ${accent} 55%, #0f172a)` }} />
+              {line('85%')}
+            </div>
+          </div>
+        </div>
+      ) : template === 'slate' ? (
+        <div className="grid h-full grid-cols-[36%_64%]">
+          <div className="relative space-y-1 bg-neutral-800 p-1.5">
+            <div className="absolute top-0 left-0 h-1/3 w-full" style={{ background: accent, clipPath: 'polygon(0 0,100% 0,0 100%)' }} />
+            <div className="relative mx-auto h-4 w-3.5 rounded-t-full bg-neutral-300" />
+            <div className="h-[3px] w-3/4 rounded-full bg-white/40" />
+            <div className="h-[3px] w-3/5 rounded-full bg-white/40" />
+          </div>
+          <div className="space-y-1 py-1.5">
+            <div className="bg-neutral-100 px-1.5 py-1">
+              <div className="h-[4px] w-3/4 rounded-sm" style={{ background: `linear-gradient(to right, #404040 60%, ${accent} 60%)` }} />
+            </div>
+            <div className="space-y-1 px-1.5">
+              {line('90%')}
+              {line('80%')}
+            </div>
+          </div>
+        </div>
+      ) : template === 'studio' ? (
+        <div className="grid h-full grid-cols-[45%_55%]" style={{ background: `color-mix(in srgb, ${accent} 5%, #ebe5d9)` }}>
+          <div style={{ background: `color-mix(in srgb, ${accent} 25%, #232a36)` }}>
+            <div className="h-[40%] bg-neutral-400/80" />
+            <div className="space-y-1 p-1">
+              <div className="h-[4px] w-4/5 rounded-full bg-white/80" />
+              <div className="h-px w-full bg-white/40" />
+              <div className="h-[3px] w-3/5 rounded-full bg-white/40" />
+            </div>
+          </div>
+          <div className="space-y-1 p-1">
+            <div className="h-[5px] border-y border-neutral-400" />
+            <div className="flex gap-1">
+              <div className="h-[8px] w-[5px] rounded-sm bg-neutral-700" />
+              <div className="flex-1 space-y-1">
+                {line('90%')}
+                {line('70%')}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : template === 'arch' ? (
+        <div className="relative h-full overflow-hidden" style={{ background: `color-mix(in srgb, ${accent} 4%, #f2ede5)` }}>
+          <div className="absolute -top-3 -left-3 size-12 rounded-full" style={{ background: `color-mix(in srgb, ${accent} 14%, #d3c9b6)` }} />
+          <div className="absolute top-1 left-1 size-7 rounded-full bg-neutral-400" />
+          <div className="absolute bottom-0 left-1 h-[42%] w-[40%] rounded-t-full" style={{ background: `color-mix(in srgb, ${accent} 14%, #d3c9b6)` }} />
+          <div className="absolute top-2 right-1.5 w-[45%] space-y-1">
+            {line('70%', true)}
+            {line('90%')}
+            {line('80%')}
+            {line('60%', true)}
+            {line('85%')}
+          </div>
+        </div>
+      ) : template === 'wave' ? (
         <div className="relative h-full" style={{ background: `color-mix(in srgb, ${accent} 22%, #0f1a1f)` }}>
           <div className="h-[30%] rounded-b-[50%_20%]" style={{ background: accent }}>
             <div className="h-[55%] rounded-b-[50%_35%] pt-1.5" style={{ background: `color-mix(in srgb, ${accent} 72%, #fff)` }}>

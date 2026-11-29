@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyCv } from '../../data/defaults';
 import { createSampleCv } from '../../data/sampleCv';
-import { visibleSections } from './sections';
+import { visibleSections, yearsOfExperience } from './sections';
 
 describe('visibleSections', () => {
   it('hides empty sections', () => {
@@ -20,5 +20,16 @@ describe('visibleSections', () => {
       'certifications',
       'languages',
     ]);
+  });
+});
+
+describe('yearsOfExperience', () => {
+  it('spans the earliest start to the latest end, counting current roles up to now', () => {
+    const cv = createSampleCv(); // 2018-07 .. present
+    expect(yearsOfExperience(cv, new Date(2026, 10, 1))).toBe(8);
+    cv.experience[0].current = false;
+    cv.experience[0].endDate = '2023-06';
+    expect(yearsOfExperience(cv, new Date(2026, 10, 1))).toBe(4);
+    expect(yearsOfExperience(createEmptyCv())).toBe(0);
   });
 });

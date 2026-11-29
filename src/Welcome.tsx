@@ -1,5 +1,6 @@
 import { FilePlus2, FileText, Lock, Sparkles } from 'lucide-react';
 import { useCvStore } from './store/useCvStore';
+import { GitHubIcon, REPO_URL } from './GitHubLink';
 
 export function Welcome() {
   const startBlank = useCvStore((s) => s.createBlank);
@@ -27,6 +28,15 @@ export function Welcome() {
           <Lock className="size-3.5" />
           Your data stays in this browser. Nothing is uploaded.
         </p>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-800"
+        >
+          <GitHubIcon className="size-3.5" />
+          Source code on GitHub
+        </a>
       </div>
     </main>
   );

@@ -6,6 +6,7 @@ import { downloadCvJson, parseCvJson } from '../export/jsonIO';
 import { downloadCvPdf } from '../export/pdf/downloadPdf';
 import { printCvToPdf } from '../export/printPdf';
 import { CvSwitcher } from './CvSwitcher';
+import { GitHubLink } from '../../GitHubLink';
 
 export function Toolbar({ cv }: { cv: CV }) {
   const addCv = useCvStore((s) => s.addCv);
@@ -42,6 +43,7 @@ export function Toolbar({ cv }: { cv: CV }) {
         </div>
         <CvSwitcher active={cv} />
         <div className="flex-1" />
+        <GitHubLink />
 
         <ToolbarButton icon={Upload} label="Import" title="Import a CV from a JSON file" onClick={() => fileInput.current?.click()} />
         <input

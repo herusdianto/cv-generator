@@ -2,7 +2,13 @@ import { CV_SCHEMA_VERSION, cvSchema, migrateCv } from '../../schema/cv.schema';
 import { slugify } from '../../lib/format';
 import type { CV } from '../../types/cv';
 
-export type ParseResult = { ok: true; cv: CV } | { ok: false; error: string };
+export type ParseError =
+  | { code: 'invalidJson' }
+  | { code: 'newerVersion'; version: number }
+  | { code: 'invalidCv'; details: string };
+
+/** `error` is an English message; `reason` lets the UI show it in another language. */
+export type ParseResult = { ok: true; cv: CV } | { ok: false; error: string; reason: ParseError };
 
 export function serializeCv(cv: CV): string {
   return JSON.stringify(cv, null, 2);
@@ -14,7 +20,7 @@ export function parseCvJson(text: string): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'The file is not valid JSON.' };
+    return { ok: false, error: 'The file is not valid JSON.', reason: { code: 'invalidJson' } };
   }
 
   const version = (raw as { version?: unknown } | null)?.version;
@@ -22,6 +28,7 @@ export function parseCvJson(text: string): ParseResult {
     return {
       ok: false,
       error: `This file was made by a newer version of the app (format v${version}).`,
+      reason: { code: 'newerVersion', version },
     };
   }
 
@@ -31,7 +38,7 @@ export function parseCvJson(text: string): ParseResult {
       .slice(0, 3)
       .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
       .join('; ');
-    return { ok: false, error: `This is not a valid CV file. ${details}` };
+    return { ok: false, error: `This is not a valid CV file. ${details}`, reason: { code: 'invalidCv', details } };
   }
   return { ok: true, cv: result.data };
 }

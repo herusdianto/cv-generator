@@ -8,6 +8,7 @@ import {
   type FieldPath,
 } from 'react-hook-form';
 import { ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { useUi } from '../../i18n/ui';
 import type { CV } from '../../types/cv';
 import { SortableItem, SortableList, type DragHandleProps } from './SortableList';
 
@@ -117,7 +118,8 @@ function ItemTitle({
   getSubtitle?: (value: Record<string, unknown>) => string;
 }) {
   const value = (useWatch<CV>({ name: path }) ?? {}) as Record<string, unknown>;
-  const title = getTitle?.(value) || 'Untitled';
+  const t = useUi();
+  const title = getTitle?.(value) || t.list.untitled;
   const subtitle = getSubtitle?.(value);
   return (
     <span className="min-w-0">
@@ -128,10 +130,11 @@ function ItemTitle({
 }
 
 function Handle({ handle }: { handle: DragHandleProps }) {
+  const t = useUi();
   return (
     <button
       type="button"
-      aria-label="Drag to reorder"
+      aria-label={t.list.drag}
       className="mt-0.5 cursor-grab touch-none rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 active:cursor-grabbing"
       {...handle}
     >
@@ -141,12 +144,13 @@ function Handle({ handle }: { handle: DragHandleProps }) {
 }
 
 function RemoveButton({ onClick }: { onClick: () => void }) {
+  const t = useUi();
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Remove"
-      title="Remove"
+      aria-label={t.list.remove}
+      title={t.list.remove}
       className="mt-0.5 rounded p-1 text-neutral-400 hover:bg-red-50 hover:text-red-600"
     >
       <Trash2 className="size-4" />

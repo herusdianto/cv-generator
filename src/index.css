@@ -30,3 +30,73 @@
     @apply text-neutral-700 hover:bg-neutral-100;
   }
 }
+
+/*
+ * Dark mode for the app interface. Instead of adding dark: classes everywhere, body.dark swaps the
+ * neutral palette and "white" that the interface is built from. The CV paper, template thumbnails,
+ * and the update toast are marked .cv-light and get the original palette back, so the preview
+ * still matches the PDF. The class sits on <body> so :root keeps the originals to copy from.
+ */
+:root {
+  --light-white: #fff;
+  --light-neutral-50: var(--color-neutral-50);
+  --light-neutral-100: var(--color-neutral-100);
+  --light-neutral-200: var(--color-neutral-200);
+  --light-neutral-300: var(--color-neutral-300);
+  --light-neutral-400: var(--color-neutral-400);
+  --light-neutral-500: var(--color-neutral-500);
+  --light-neutral-600: var(--color-neutral-600);
+  --light-neutral-700: var(--color-neutral-700);
+  --light-neutral-800: var(--color-neutral-800);
+  --light-neutral-900: var(--color-neutral-900);
+  --light-neutral-950: var(--color-neutral-950);
+}
+
+body.dark {
+  color-scheme: dark;
+  --color-white: #1a1b1e;
+  --color-neutral-50: #232428;
+  --color-neutral-100: #111214;
+  --color-neutral-200: #2c2e33;
+  --color-neutral-300: #3d4047;
+  --color-neutral-400: #6b7079;
+  --color-neutral-500: #9aa0a9;
+  --color-neutral-600: #b4b9c1;
+  --color-neutral-700: #cfd3d9;
+  --color-neutral-800: #e3e6ea;
+  --color-neutral-900: #f1f3f5;
+  --color-neutral-950: #fafbfc;
+}
+
+/* White text (on indigo buttons, accent badges) stays white. */
+body.dark .text-white,
+body.dark .btn-primary {
+  color: #fff;
+}
+
+/* Error banners. */
+body.dark .bg-red-50 {
+  background-color: #3a1214;
+}
+body.dark .border-red-200 {
+  border-color: #6b1d22;
+}
+body.dark .text-red-700 {
+  color: #fca5a5;
+}
+
+body.dark .cv-light {
+  color-scheme: light;
+  --color-white: var(--light-white);
+  --color-neutral-50: var(--light-neutral-50);
+  --color-neutral-100: var(--light-neutral-100);
+  --color-neutral-200: var(--light-neutral-200);
+  --color-neutral-300: var(--light-neutral-300);
+  --color-neutral-400: var(--light-neutral-400);
+  --color-neutral-500: var(--light-neutral-500);
+  --color-neutral-600: var(--light-neutral-600);
+  --color-neutral-700: var(--light-neutral-700);
+  --color-neutral-800: var(--light-neutral-800);
+  --color-neutral-900: var(--light-neutral-900);
+  --color-neutral-950: var(--light-neutral-950);
+}

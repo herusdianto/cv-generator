@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { cvSchema } from '../../schema/cv.schema';
 import { getActiveCv, useActiveCv, useCvStore } from '../../store/useCvStore';
+import { useUi } from '../../i18n/ui';
 import type { CV } from '../../types/cv';
 import { DesignPanel } from '../design/DesignPanel';
 import {
@@ -40,6 +41,7 @@ export function Editor() {
   const updateContent = useCvStore((s) => s.updateContent);
   const [defaultValues] = useState(() => getActiveCv()!);
   const form = useForm<CV>({ defaultValues, resolver: zodResolver(cvSchema), mode: 'onChange' });
+  const t = useUi();
 
   useEffect(() => {
     let timer: number | undefined;
@@ -79,31 +81,31 @@ export function Editor() {
   return (
     <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()} className="divide-y divide-neutral-200" noValidate>
-        <Section icon={Palette} title="Design">
+        <Section icon={Palette} title={t.sections.design}>
           <DesignSection />
         </Section>
-        <Section icon={User} title="Personal info" defaultOpen>
+        <Section icon={User} title={t.sections.personal} defaultOpen>
           <BasicsSection />
         </Section>
-        <Section icon={Text} title="Summary">
+        <Section icon={Text} title={t.sections.summary}>
           <SummarySection />
         </Section>
-        <Section icon={Briefcase} title="Experience">
+        <Section icon={Briefcase} title={t.sections.experience}>
           <ExperienceSection />
         </Section>
-        <Section icon={GraduationCap} title="Education">
+        <Section icon={GraduationCap} title={t.sections.education}>
           <EducationSection />
         </Section>
-        <Section icon={Sparkles} title="Skills">
+        <Section icon={Sparkles} title={t.sections.skills}>
           <SkillsSection />
         </Section>
-        <Section icon={FolderGit2} title="Projects">
+        <Section icon={FolderGit2} title={t.sections.projects}>
           <ProjectsSection />
         </Section>
-        <Section icon={Award} title="Certifications">
+        <Section icon={Award} title={t.sections.certifications}>
           <CertificationsSection />
         </Section>
-        <Section icon={Languages} title="Languages">
+        <Section icon={Languages} title={t.sections.languages}>
           <LanguagesSection />
         </Section>
       </form>

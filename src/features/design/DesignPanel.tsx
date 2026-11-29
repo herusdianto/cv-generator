@@ -1,20 +1,21 @@
 import { useId } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Check, Eye, EyeOff, GripVertical } from 'lucide-react';
-import { getDictionary, LOCALES, type Locale } from '../../i18n';
+import { LOCALES, type Locale } from '../../i18n';
 import { PAPER_SIZES } from '../../schema/cv.schema';
 import { useCvStore } from '../../store/useCvStore';
+import { useUi } from '../../i18n/ui';
 import type { CVMeta, PaperSize, SectionKey, TemplateKey } from '../../types/cv';
 import { SortableItem, SortableList } from '../editor/SortableList';
 import { FONTS, TEMPLATES } from '../templates';
 import { orderedSections, SIDEBAR_SECTIONS } from '../templates/sections';
 
 const ACCENTS = ['#1f4e79', '#0f766e', '#4338ca', '#7e22ce', '#b91c1c', '#c2410c', '#334155', '#111111'];
-const UI_LABELS = getDictionary('en').sections;
 
 /** Layout and theme settings. These live in `meta` and go straight to the store (not the content form). */
 export function DesignPanel({ meta }: { meta: CVMeta }) {
   const setMeta = useCvStore((s) => s.setMeta);
+  const t = useUi();
   const setTheme = (theme: Partial<CVMeta['theme']>) => setMeta({ theme: { ...meta.theme, ...theme } });
   const ids = { title: useId(), color: useId(), font: useId(), size: useId(), spacing: useId(), paper: useId(), locale: useId() };
 
@@ -22,20 +23,20 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
     <div className="space-y-5">
       <div>
         <label htmlFor={ids.title} className="label">
-          CV name
+          {t.design.cvName}
         </label>
         <input
           id={ids.title}
           className="input"
           value={meta.title}
-          placeholder="e.g. Backend roles 2026"
+          placeholder={t.design.cvNamePh}
           onChange={(e) => setMeta({ title: e.target.value })}
         />
-        <p className="mt-1 text-xs text-neutral-500">Only shown in the CV list, not on the CV.</p>
+        <p className="mt-1 text-xs text-neutral-500">{t.design.cvNameHint}</p>
       </div>
 
       <fieldset>
-        <legend className="label">Template</legend>
+        <legend className="label">{t.design.template}</legend>
         <div className="grid grid-cols-3 gap-2">
           {TEMPLATES.map((tpl) => {
             const active = tpl.key === meta.template;
@@ -51,7 +52,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
               >
                 <TemplateThumb template={tpl.key} accent={meta.theme.accent} />
                 <span className="mt-1.5 block text-xs font-semibold text-neutral-800">{tpl.name}</span>
-                <span className="block text-[11px] leading-snug text-neutral-500">{tpl.description}</span>
+                <span className="block text-[11px] leading-snug text-neutral-500">{t.templates[tpl.key]}</span>
               </button>
             );
           })}
@@ -59,7 +60,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
       </fieldset>
 
       <fieldset>
-        <legend className="label">Accent color</legend>
+        <legend className="label">{t.design.accent}</legend>
         <div className="flex flex-wrap items-center gap-2">
           {ACCENTS.map((color) => {
             const active = color.toLowerCase() === meta.theme.accent.toLowerCase();
@@ -67,7 +68,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
               <button
                 key={color}
                 type="button"
-                aria-label={`Accent ${color}`}
+                aria-label={t.design.accentLabel(color)}
                 aria-pressed={active}
                 onClick={() => setTheme({ accent: color })}
                 className="grid size-7 place-items-center rounded-full ring-offset-2 transition hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-neutral-400"
@@ -85,7 +86,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
               onChange={(e) => setTheme({ accent: e.target.value })}
               className="size-7 cursor-pointer rounded border border-neutral-300 bg-white p-0.5"
             />
-            Custom
+            {t.design.custom}
           </label>
         </div>
       </fieldset>
@@ -93,7 +94,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor={ids.font} className="label">
-            Font
+            {t.design.font}
           </label>
           <select
             id={ids.font}
@@ -110,7 +111,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
         </div>
         <div>
           <label htmlFor={ids.paper} className="label">
-            Paper size
+            {t.design.paper}
           </label>
           <select
             id={ids.paper}
@@ -125,7 +126,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
         </div>
         <Slider
           id={ids.size}
-          label="Font size"
+          label={t.design.fontSize}
           value={meta.theme.fontSize}
           display={`${meta.theme.fontSize} pt`}
           min={8}
@@ -135,7 +136,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
         />
         <Slider
           id={ids.spacing}
-          label="Line spacing"
+          label={t.design.lineSpacing}
           value={meta.theme.lineHeight}
           display={meta.theme.lineHeight.toFixed(2)}
           min={1.2}
@@ -145,7 +146,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
         />
         <div className="col-span-2">
           <label htmlFor={ids.locale} className="label">
-            CV language
+            {t.design.cvLanguage}
           </label>
           <select
             id={ids.locale}
@@ -159,7 +160,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-neutral-500">Translates headings, months, and “Present” on the CV.</p>
+          <p className="mt-1 text-xs text-neutral-500">{t.design.cvLanguageHint}</p>
         </div>
       </div>
 
@@ -199,6 +200,8 @@ function Slider(props: {
 }
 
 function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Partial<CVMeta>) => void }) {
+  const t = useUi();
+  const labels = t.sections;
   const order = orderedSections(meta.sectionOrder);
   const sidebar = SIDEBAR_SECTIONS[meta.template] ?? [];
   const toggle = (key: SectionKey) =>
@@ -210,10 +213,10 @@ function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Parti
 
   return (
     <fieldset>
-      <legend className="label">Sections</legend>
+      <legend className="label">{t.design.sections}</legend>
       <p className="mb-2 text-xs text-neutral-500">
-        Drag to reorder, click the eye to hide.
-        {sidebar.length > 0 && ' Sections marked “side” stay in the side column for this template.'}
+        {t.design.sectionsHint}
+        {sidebar.length > 0 && t.design.sidebarHint}
       </p>
       <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
         <SortableList ids={order} onMove={(from, to) => onChange({ sectionOrder: arrayMove(order, from, to) })}>
@@ -225,21 +228,21 @@ function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Parti
                   <div className="flex items-center gap-1 bg-white px-1.5 py-1">
                     <button
                       type="button"
-                      aria-label={`Drag to reorder ${UI_LABELS[key]}`}
+                      aria-label={t.design.drag(labels[key])}
                       className="cursor-grab touch-none rounded p-1 text-neutral-400 hover:bg-neutral-100 active:cursor-grabbing"
                       {...handle}
                     >
                       <GripVertical className="size-4" />
                     </button>
                     <span className={`flex-1 text-sm ${hidden ? 'text-neutral-400 line-through' : 'text-neutral-800'}`}>
-                      {UI_LABELS[key]}
-                      {sidebar.includes(key) && <span className="ml-1.5 text-xs text-neutral-400">side</span>}
+                      {labels[key]}
+                      {sidebar.includes(key) && <span className="ml-1.5 text-xs text-neutral-400">{t.design.side}</span>}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggle(key)}
                       aria-pressed={hidden}
-                      aria-label={hidden ? `Show ${UI_LABELS[key]}` : `Hide ${UI_LABELS[key]}`}
+                      aria-label={hidden ? t.design.show(labels[key]) : t.design.hide(labels[key])}
                       className="rounded p-1 text-neutral-500 hover:bg-neutral-100"
                     >
                       {hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -261,7 +264,7 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
     <div className={`h-[3px] rounded-full ${dark ? 'bg-neutral-500' : 'bg-neutral-200'}`} style={{ width: w }} />
   );
   return (
-    <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
+    <div aria-hidden className="cv-light aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
       {template === 'ribbon' ? (
         <div className="h-full space-y-1">
           <div className="h-[3px]" style={{ background: accent }} />

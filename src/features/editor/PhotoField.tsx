@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import { ImagePlus, X } from 'lucide-react';
+import { useUi } from '../../i18n/ui';
 import type { CV } from '../../types/cv';
 
 const OUTPUT_SIZE = 400;
@@ -34,32 +35,33 @@ export function PhotoField() {
   const { field } = useController({ control, name: 'basics.photo' });
   const [error, setError] = useState<string | null>(null);
   const id = useId();
+  const t = useUi();
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    if (!file.type.startsWith('image/')) return setError('Choose an image file.');
-    if (file.size > MAX_INPUT_BYTES) return setError('Image is too large (max 15 MB).');
+    if (!file.type.startsWith('image/')) return setError(t.photo.notImage);
+    if (file.size > MAX_INPUT_BYTES) return setError(t.photo.tooLarge);
     try {
       field.onChange(await toSquareDataUrl(file));
     } catch {
-      setError('Could not read this image.');
+      setError(t.photo.unreadable);
     }
   };
 
   return (
     <div className="col-span-2">
-      <span className="label">Photo (optional)</span>
+      <span className="label">{t.photo.label}</span>
       <div className="flex items-center gap-3">
         {field.value ? (
-          <img src={field.value} alt="Profile" className="size-14 rounded-full object-cover ring-1 ring-neutral-200" />
+          <img src={field.value} alt={t.photo.profile} className="size-14 rounded-full object-cover ring-1 ring-neutral-200" />
         ) : (
           <div className="grid size-14 place-items-center rounded-full bg-neutral-100 text-neutral-400">
             <ImagePlus className="size-5" />
           </div>
         )}
         <label htmlFor={id} className="btn btn-secondary cursor-pointer">
-          {field.value ? 'Change' : 'Upload'}
+          {field.value ? t.photo.change : t.photo.upload}
         </label>
         <input
           id={id}
@@ -74,7 +76,7 @@ export function PhotoField() {
         {field.value && (
           <button type="button" className="btn btn-ghost text-red-600" onClick={() => field.onChange('')}>
             <X className="size-4" />
-            Remove
+            {t.photo.remove}
           </button>
         )}
       </div>

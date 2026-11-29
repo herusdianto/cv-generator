@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Copy, FilePlus2, Sparkles, Trash2 } from 'lucide-react';
+import { useUi, useUiStore } from '../../i18n/ui';
 import { useCvStore } from '../../store/useCvStore';
 import type { CV } from '../../types/cv';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 /** Dropdown to switch between saved CVs and create, duplicate, or delete them. */
 export function CvSwitcher({ active }: { active: CV }) {
@@ -11,6 +11,9 @@ export function CvSwitcher({ active }: { active: CV }) {
   const { setActive, createBlank, createSample, duplicate, remove } = useCvStore.getState();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const t = useUi();
+  const lang = useUiStore((s) => s.lang);
+  const dateFormat = new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en', { dateStyle: 'medium' });
 
   useEffect(() => {
     if (!open) return;
@@ -32,8 +35,8 @@ export function CvSwitcher({ active }: { active: CV }) {
   };
 
   const onDelete = () => {
-    const name = active.meta.title || 'Untitled CV';
-    if (window.confirm(`Delete "${name}"? This cannot be undone. Export it as JSON first if you want a backup.`)) {
+    const name = active.meta.title || t.switcher.untitled;
+    if (window.confirm(t.switcher.confirmDelete(name))) {
       run(() => remove(active.id));
     }
   };
@@ -46,9 +49,9 @@ export function CvSwitcher({ active }: { active: CV }) {
         aria-haspopup="menu"
         aria-expanded={open}
         className="btn btn-ghost max-w-[44vw] px-2 sm:max-w-64"
-        title="Switch CV"
+        title={t.switcher.switchCv}
       >
-        <span className="truncate">{active.meta.title || 'Untitled CV'}</span>
+        <span className="truncate">{active.meta.title || t.switcher.untitled}</span>
         <ChevronDown className="size-4 shrink-0 text-neutral-400" />
       </button>
 
@@ -57,7 +60,7 @@ export function CvSwitcher({ active }: { active: CV }) {
           role="menu"
           className="absolute left-0 z-30 mt-1 w-72 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg"
         >
-          <p className="px-3 pt-1.5 pb-1 text-xs font-medium text-neutral-500">Your CVs ({cvs.length})</p>
+          <p className="px-3 pt-1.5 pb-1 text-xs font-medium text-neutral-500">{t.switcher.yourCvs(cvs.length)}</p>
           <div className="max-h-64 overflow-y-auto">
             {cvs.map((cv) => (
               <button
@@ -70,19 +73,19 @@ export function CvSwitcher({ active }: { active: CV }) {
               >
                 <Check className={`size-4 shrink-0 ${cv.id === active.id ? 'text-indigo-600' : 'invisible'}`} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-neutral-800">{cv.meta.title || 'Untitled CV'}</span>
+                  <span className="block truncate text-sm text-neutral-800">{cv.meta.title || t.switcher.untitled}</span>
                   <span className="block text-xs text-neutral-500">
-                    {cv.basics.fullName || 'No name'} · {dateFormat.format(new Date(cv.meta.updatedAt))}
+                    {cv.basics.fullName || t.switcher.noName} · {dateFormat.format(new Date(cv.meta.updatedAt))}
                   </span>
                 </span>
               </button>
             ))}
           </div>
           <div className="my-1 h-px bg-neutral-100" />
-          <MenuItem icon={FilePlus2} label="New blank CV" onClick={() => run(createBlank)} />
-          <MenuItem icon={Sparkles} label="New from sample" onClick={() => run(createSample)} />
-          <MenuItem icon={Copy} label="Duplicate this CV" onClick={() => run(() => duplicate(active.id))} />
-          <MenuItem icon={Trash2} label="Delete this CV" onClick={onDelete} danger />
+          <MenuItem icon={FilePlus2} label={t.switcher.newBlank} onClick={() => run(createBlank)} />
+          <MenuItem icon={Sparkles} label={t.switcher.newSample} onClick={() => run(createSample)} />
+          <MenuItem icon={Copy} label={t.switcher.duplicate} onClick={() => run(() => duplicate(active.id))} />
+          <MenuItem icon={Trash2} label={t.switcher.delete} onClick={onDelete} danger />
         </div>
       )}
     </div>

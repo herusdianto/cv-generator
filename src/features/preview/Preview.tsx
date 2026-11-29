@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
+import { useUi } from '../../i18n/ui';
 import type { CV, PaperSize } from '../../types/cv';
 import { fontStack, getTemplate } from '../templates';
 
@@ -17,6 +18,7 @@ const clampZoom = (z: number) => Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN
 
 export function Preview({ cv }: { cv: CV }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const t = useUi();
   const [fitZoom, setFitZoom] = useState(0.8);
   /** null = follow the container width ("fit"); a number = the user picked a zoom level. */
   const [manualZoom, setManualZoom] = useState<number | null>(null);
@@ -43,7 +45,7 @@ export function Preview({ cv }: { cv: CV }) {
       <div className="paper-zoom" style={{ zoom }}>
         <div
           id="cv-paper"
-          className={`cv-paper relative bg-white text-neutral-900 shadow-[0_1px_3px_rgb(0_0_0/0.12),0_8px_24px_rgb(0_0_0/0.08)] ${template.paperClassName}`}
+          className={`cv-paper cv-light relative bg-white text-neutral-900 shadow-[0_1px_3px_rgb(0_0_0/0.12),0_8px_24px_rgb(0_0_0/0.08)] ${template.paperClassName}`}
           style={
             {
               width: paper.width,
@@ -66,7 +68,7 @@ export function Preview({ cv }: { cv: CV }) {
           type="button"
           onClick={() => setManualZoom(clampZoom(zoom - ZOOM_STEP))}
           disabled={zoom <= ZOOM_MIN}
-          aria-label="Zoom out"
+          aria-label={t.preview.zoomOut}
           className="rounded-full p-1.5 hover:bg-neutral-100 disabled:opacity-40"
         >
           <Minus className="size-4" />
@@ -74,7 +76,7 @@ export function Preview({ cv }: { cv: CV }) {
         <button
           type="button"
           onClick={() => setManualZoom(1)}
-          title="Actual size (100%)"
+          title={t.preview.actualSize}
           className="w-12 rounded px-1 text-center tabular-nums hover:bg-neutral-100"
         >
           {Math.round(zoom * 100)}%
@@ -83,7 +85,7 @@ export function Preview({ cv }: { cv: CV }) {
           type="button"
           onClick={() => setManualZoom(clampZoom(zoom + ZOOM_STEP))}
           disabled={zoom >= ZOOM_MAX}
-          aria-label="Zoom in"
+          aria-label={t.preview.zoomIn}
           className="rounded-full p-1.5 hover:bg-neutral-100 disabled:opacity-40"
         >
           <Plus className="size-4" />
@@ -93,8 +95,8 @@ export function Preview({ cv }: { cv: CV }) {
           type="button"
           onClick={() => setManualZoom(null)}
           aria-pressed={manualZoom === null}
-          aria-label="Fit to width"
-          title="Fit to width"
+          aria-label={t.preview.fit}
+          title={t.preview.fit}
           className="rounded-full p-1.5 hover:bg-neutral-100 aria-pressed:text-indigo-600"
         >
           <Maximize2 className="size-4" />

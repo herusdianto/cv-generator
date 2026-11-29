@@ -1,6 +1,6 @@
 import type { SectionKey } from '../types/cv';
 
-/** Text printed on the CV itself. The app interface stays in English. */
+/** Text printed on the CV itself. The app interface text is in i18n/ui.ts. */
 export interface CvDictionary {
   sections: Record<SectionKey, string>;
   months: readonly string[];

@@ -22,6 +22,7 @@ npm run dev        # http://localhost:5173
 ## Using it
 
 - **Start blank** or **Use sample** on first launch. Edits save automatically.
+- Switch the interface between **English and Bahasa Indonesia** (EN / ID in the toolbar) and between **light, dark, or system theme** (the sun/moon button). Both are remembered in your browser; the CV paper always stays white.
 - Add a photo in **Personal info → Photo**. It is cropped to a square and stored with the CV and shown by every template.
 - Skill groups can have an optional level (1–5), shown as a bar in Wave and as dots in Ribbon.
 - Keep several CVs (for example one per job application). Use the CV menu at the top left to switch, create, duplicate, or delete them. Rename a CV in **Design → CV name**.

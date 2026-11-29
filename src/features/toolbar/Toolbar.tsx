@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { FileDown, FileJson, FileText, Loader2, Printer, Upload, X } from 'lucide-react';
 import { useCvStore } from '../../store/useCvStore';
 import type { CV } from '../../types/cv';
-import { downloadCvJson, parseCvJson } from '../export/jsonIO';
+import { useUi } from '../../i18n/ui';
+import { UiControls } from '../../UiControls';
+import { downloadCvJson, parseCvJson, type ParseError } from '../export/jsonIO';
 import { downloadCvPdf } from '../export/pdf/downloadPdf';
 import { printCvToPdf } from '../export/printPdf';
 import { CvSwitcher } from './CvSwitcher';
@@ -13,11 +15,15 @@ export function Toolbar({ cv }: { cv: CV }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const t = useUi();
+
+  const importMessage = (r: ParseError) =>
+    r.code === 'invalidJson' ? t.errors.invalidJson : r.code === 'newerVersion' ? t.errors.newerVersion(r.version) : t.errors.invalidCv(r.details);
 
   const onImport = async (file: File | undefined) => {
     if (!file) return;
     const result = parseCvJson(await file.text());
-    if (!result.ok) return setError(`Import failed: ${result.error}`);
+    if (!result.ok) return setError(`${t.toolbar.importFailed} ${importMessage(result.reason)}`);
     setError(null);
     addCv(result.cv); // Imported CVs are added alongside the existing ones.
   };
@@ -29,7 +35,7 @@ export function Toolbar({ cv }: { cv: CV }) {
       await downloadCvPdf(cv);
     } catch (e) {
       console.error(e);
-      setError('Could not create the PDF. Try "Print" instead and choose "Save as PDF".');
+      setError(t.toolbar.pdfError);
     } finally {
       setGenerating(false);
     }
@@ -43,9 +49,10 @@ export function Toolbar({ cv }: { cv: CV }) {
         </div>
         <CvSwitcher active={cv} />
         <div className="flex-1" />
+        <UiControls />
         <GitHubLink />
 
-        <ToolbarButton icon={Upload} label="Import" title="Import a CV from a JSON file" onClick={() => fileInput.current?.click()} />
+        <ToolbarButton icon={Upload} label={t.toolbar.import} title={t.toolbar.importTitle} onClick={() => fileInput.current?.click()} />
         <input
           ref={fileInput}
           type="file"
@@ -56,11 +63,11 @@ export function Toolbar({ cv }: { cv: CV }) {
             e.target.value = '';
           }}
         />
-        <ToolbarButton icon={FileJson} label="Export JSON" title="Download a JSON backup" onClick={() => downloadCvJson(cv)} />
+        <ToolbarButton icon={FileJson} label={t.toolbar.exportJson} title={t.toolbar.exportJsonTitle} onClick={() => downloadCvJson(cv)} />
         <ToolbarButton
           icon={Printer}
-          label="Print"
-          title='Print, or choose "Save as PDF" in the dialog. Best for scripts the PDF fonts do not cover.'
+          label={t.toolbar.print}
+          title={t.toolbar.printTitle}
           onClick={printCvToPdf}
         />
         <button
@@ -68,11 +75,11 @@ export function Toolbar({ cv }: { cv: CV }) {
           className="btn btn-primary ml-1"
           onClick={onDownloadPdf}
           disabled={generating}
-          title="Download the CV as a PDF file"
+          title={t.toolbar.downloadTitle}
         >
           {generating ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
           <span>
-            <span className="hidden sm:inline">Download </span>PDF
+            <span className="hidden sm:inline">{t.toolbar.download} </span>PDF
           </span>
         </button>
       </div>
@@ -80,7 +87,7 @@ export function Toolbar({ cv }: { cv: CV }) {
       {error && (
         <div role="alert" className="flex items-start gap-2 border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
           <span className="flex-1">{error}</span>
-          <button type="button" onClick={() => setError(null)} aria-label="Dismiss" className="rounded p-0.5 hover:bg-red-100">
+          <button type="button" onClick={() => setError(null)} aria-label={t.toolbar.dismiss} className="rounded p-0.5 hover:bg-red-100">
             <X className="size-4" />
           </button>
         </div>

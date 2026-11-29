@@ -15,7 +15,7 @@ describe('parseCvJson', () => {
   });
 
   it('rejects invalid JSON', () => {
-    expect(parseCvJson('{ nope')).toEqual({ ok: false, error: 'The file is not valid JSON.' });
+    expect(parseCvJson('{ nope')).toEqual({ ok: false, error: 'The file is not valid JSON.', reason: { code: 'invalidJson' } });
   });
 
   it('rejects files from a newer format version', () => {

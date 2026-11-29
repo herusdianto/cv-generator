@@ -1,3 +1,5 @@
+import { useUi } from './i18n/ui';
+
 export const REPO_URL = 'https://github.com/herusdianto/cv-generator';
 
 /** GitHub mark (from GitHub's Octicons, MIT license). */
@@ -11,13 +13,14 @@ export function GitHubIcon({ className }: { className?: string }) {
 
 /** Icon link to the source repository (opens in a new tab). */
 export function GitHubLink({ className = '' }: { className?: string }) {
+  const t = useUi();
   return (
     <a
       href={REPO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Source code on GitHub"
-      title="Source code on GitHub"
+      aria-label={t.welcome.source}
+      title={t.welcome.source}
       className={`btn btn-ghost px-2 ${className}`}
     >
       <GitHubIcon className="size-[18px]" />

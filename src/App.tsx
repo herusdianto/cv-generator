@@ -4,6 +4,7 @@ import { Editor } from './features/editor/Editor';
 import { usePdfFileName } from './features/export/printPdf';
 import { Preview } from './features/preview/Preview';
 import { Toolbar } from './features/toolbar/Toolbar';
+import { useUi } from './i18n/ui';
 import { useActiveCv } from './store/useCvStore';
 import { Welcome } from './Welcome';
 
@@ -12,6 +13,7 @@ type Tab = 'edit' | 'preview';
 export default function App() {
   const cv = useActiveCv();
   const [tab, setTab] = useState<Tab>('edit');
+  const t = useUi();
   usePdfFileName();
 
   if (!cv) return <Welcome />;
@@ -28,7 +30,7 @@ export default function App() {
         <section
           id="panel-edit"
           role="tabpanel"
-          aria-label="Editor"
+          aria-label={t.app.editor}
           className={`${tab === 'edit' ? '' : 'hidden'} relative border-neutral-200 bg-white md:block md:w-[42%] md:max-w-xl md:overflow-y-auto md:border-r print:hidden`}
         >
           <Editor key={cv.id} />
@@ -36,7 +38,7 @@ export default function App() {
         <section
           id="panel-preview"
           role="tabpanel"
-          aria-label="Preview"
+          aria-label={t.app.preview}
           className={`${tab === 'preview' ? '' : 'hidden'} print-root relative min-w-0 flex-1 overflow-auto md:block print:block`}
         >
           <Preview cv={cv} />
@@ -45,11 +47,11 @@ export default function App() {
 
       <nav
         role="tablist"
-        aria-label="View"
+        aria-label={t.app.view}
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
-        <TabButton tab="edit" current={tab} onSelect={setTab} icon={PencilLine} label="Edit" />
-        <TabButton tab="preview" current={tab} onSelect={setTab} icon={Eye} label="Preview" />
+        <TabButton tab="edit" current={tab} onSelect={setTab} icon={PencilLine} label={t.app.edit} />
+        <TabButton tab="preview" current={tab} onSelect={setTab} icon={Eye} label={t.app.preview} />
       </nav>
     </div>
   );

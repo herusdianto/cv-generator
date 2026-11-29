@@ -1,12 +1,14 @@
 import { useId } from 'react';
 import { Controller, get, useFormContext, useFormState, type FieldPath } from 'react-hook-form';
+import { translateError, useUi } from '../../i18n/ui';
 import type { CV } from '../../types/cv';
 
 type CvPath = FieldPath<CV>;
 
 function FieldError({ name, id }: { name: CvPath; id: string }) {
   const { errors } = useFormState<CV>({ name });
-  const message = (get(errors, name) as { message?: string } | undefined)?.message;
+  const t = useUi();
+  const message = translateError(t, (get(errors, name) as { message?: string } | undefined)?.message);
   if (!message) return null;
   return (
     <p id={id} role="alert" className="mt-1 text-xs text-red-600">

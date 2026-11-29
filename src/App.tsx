@@ -4,14 +4,13 @@ import { Editor } from './features/editor/Editor';
 import { usePdfFileName } from './features/export/printPdf';
 import { Preview } from './features/preview/Preview';
 import { Toolbar } from './features/toolbar/Toolbar';
-import { useCvStore } from './store/useCvStore';
+import { useActiveCv } from './store/useCvStore';
 import { Welcome } from './Welcome';
 
 type Tab = 'edit' | 'preview';
 
 export default function App() {
-  const cv = useCvStore((s) => s.cv);
-  const revision = useCvStore((s) => s.revision);
+  const cv = useActiveCv();
   const [tab, setTab] = useState<Tab>('edit');
   usePdfFileName();
 
@@ -29,7 +28,7 @@ export default function App() {
           aria-label="Editor"
           className={`${tab === 'edit' ? '' : 'hidden'} border-neutral-200 bg-white md:block md:w-[42%] md:max-w-xl md:overflow-y-auto md:border-r print:hidden`}
         >
-          <Editor key={revision} />
+          <Editor key={cv.id} />
         </section>
         <section
           id="panel-preview"

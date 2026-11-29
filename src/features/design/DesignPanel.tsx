@@ -7,8 +7,7 @@ import { useCvStore } from '../../store/useCvStore';
 import type { CVMeta, PaperSize, SectionKey, TemplateKey } from '../../types/cv';
 import { SortableItem, SortableList } from '../editor/SortableList';
 import { FONTS, TEMPLATES } from '../templates';
-import { MODERN_SIDEBAR } from '../templates/Modern';
-import { orderedSections } from '../templates/sections';
+import { orderedSections, SIDEBAR_SECTIONS } from '../templates/sections';
 
 const ACCENTS = ['#1f4e79', '#0f766e', '#4338ca', '#7e22ce', '#b91c1c', '#c2410c', '#334155', '#111111'];
 const UI_LABELS = getDictionary('en').sections;
@@ -17,13 +16,27 @@ const UI_LABELS = getDictionary('en').sections;
 export function DesignPanel({ meta }: { meta: CVMeta }) {
   const setMeta = useCvStore((s) => s.setMeta);
   const setTheme = (theme: Partial<CVMeta['theme']>) => setMeta({ theme: { ...meta.theme, ...theme } });
-  const ids = { color: useId(), font: useId(), size: useId(), spacing: useId(), paper: useId(), locale: useId() };
+  const ids = { title: useId(), color: useId(), font: useId(), size: useId(), spacing: useId(), paper: useId(), locale: useId() };
 
   return (
     <div className="space-y-5">
+      <div>
+        <label htmlFor={ids.title} className="label">
+          CV name
+        </label>
+        <input
+          id={ids.title}
+          className="input"
+          value={meta.title}
+          placeholder="e.g. Backend roles 2026"
+          onChange={(e) => setMeta({ title: e.target.value })}
+        />
+        <p className="mt-1 text-xs text-neutral-500">Only shown in the CV list, not on the CV.</p>
+      </div>
+
       <fieldset>
         <legend className="label">Template</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-5">
           {TEMPLATES.map((tpl) => {
             const active = tpl.key === meta.template;
             return (
@@ -187,6 +200,7 @@ function Slider(props: {
 
 function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Partial<CVMeta>) => void }) {
   const order = orderedSections(meta.sectionOrder);
+  const sidebar = SIDEBAR_SECTIONS[meta.template] ?? [];
   const toggle = (key: SectionKey) =>
     onChange({
       hiddenSections: meta.hiddenSections.includes(key)
@@ -199,7 +213,7 @@ function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Parti
       <legend className="label">Sections</legend>
       <p className="mb-2 text-xs text-neutral-500">
         Drag to reorder, click the eye to hide.
-        {meta.template === 'modern' && ' In Modern, skills, languages, and certifications stay in the sidebar.'}
+        {sidebar.length > 0 && ' Sections marked “side” stay in the side column for this template.'}
       </p>
       <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
         <SortableList ids={order} onMove={(from, to) => onChange({ sectionOrder: arrayMove(order, from, to) })}>
@@ -219,9 +233,7 @@ function SectionOrder({ meta, onChange }: { meta: CVMeta; onChange: (meta: Parti
                     </button>
                     <span className={`flex-1 text-sm ${hidden ? 'text-neutral-400 line-through' : 'text-neutral-800'}`}>
                       {UI_LABELS[key]}
-                      {meta.template === 'modern' && MODERN_SIDEBAR.includes(key) && (
-                        <span className="ml-1.5 text-xs text-neutral-400">sidebar</span>
-                      )}
+                      {sidebar.includes(key) && <span className="ml-1.5 text-xs text-neutral-400">side</span>}
                     </span>
                     <button
                       type="button"
@@ -250,7 +262,47 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
   );
   return (
     <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
-      {template === 'modern' ? (
+      {template === 'timeline' ? (
+        <div className="grid h-full grid-cols-[36%_64%]">
+          <div className="space-y-1 p-1.5" style={{ background: `color-mix(in srgb, ${accent} 55%, #0f172a)` }}>
+            <div className="mx-auto size-3 rounded-full bg-white/80" />
+            <div className="h-[3px] w-4/5 rounded-full bg-white/60" />
+            <div className="h-[3px] w-3/5 rounded-full bg-white/40" />
+            <div className="h-[3px] w-3/4 rounded-full bg-white/40" />
+          </div>
+          <div className="space-y-1 p-1.5">
+            {line('75%', true)}
+            {line('50%')}
+            {[0, 1].map((i) => (
+              <div key={i} className="flex gap-1">
+                <div className="mt-px size-1.5 shrink-0 rounded-full border border-neutral-500" />
+                <div className="flex-1 space-y-1">
+                  {line('90%')}
+                  {line('70%')}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : template === 'bold' ? (
+        <div className="grid h-full grid-cols-[60%_40%] gap-1 p-1.5" style={{ background: `color-mix(in srgb, ${accent} 6%, #e2e3e6)` }}>
+          <div className="space-y-1">
+            <div className="h-[3px] w-3/5 rounded-full bg-neutral-500" />
+            <div className="h-[7px] w-11/12 rounded-sm bg-neutral-800" />
+            <div className="h-px w-full bg-neutral-700" />
+            {line('95%')}
+            {line('80%')}
+            <div className="h-px w-full bg-neutral-700" />
+            {line('90%')}
+          </div>
+          <div className="space-y-1">
+            {line('80%')}
+            {line('70%')}
+            <div className="aspect-square w-full bg-neutral-400/70" />
+            {line('75%')}
+          </div>
+        </div>
+      ) : template === 'modern' ? (
         <div className="grid h-full grid-cols-[34%_66%]">
           <div className="space-y-1 p-1.5" style={{ background: `color-mix(in srgb, ${accent} 12%, white)` }}>
             <div className="mx-auto size-3 rounded-full bg-neutral-300" />

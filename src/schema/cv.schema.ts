@@ -12,7 +12,7 @@ export const SECTION_KEYS = [
   'languages',
 ] as const;
 
-export const TEMPLATE_KEYS = ['classic', 'modern', 'minimal'] as const;
+export const TEMPLATE_KEYS = ['classic', 'modern', 'minimal', 'timeline', 'bold'] as const;
 export const PAPER_SIZES = ['A4', 'Letter'] as const;
 
 export const sectionKeySchema = z.enum(SECTION_KEYS);

@@ -2,8 +2,8 @@ import { FilePlus2, FileText, Lock, Sparkles } from 'lucide-react';
 import { useCvStore } from './store/useCvStore';
 
 export function Welcome() {
-  const startBlank = useCvStore((s) => s.startBlank);
-  const loadSample = useCvStore((s) => s.loadSample);
+  const startBlank = useCvStore((s) => s.createBlank);
+  const loadSample = useCvStore((s) => s.createSample);
 
   return (
     <main className="grid min-h-dvh place-items-center bg-neutral-100 p-4">

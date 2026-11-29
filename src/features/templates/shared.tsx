@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { CvDictionary } from '../../i18n';
 import { cleanList, displayUrl, formatDateRange, formatYearMonth } from '../../lib/format';
 import type { CV } from '../../types/cv';
-import { filledItems } from './sections';
+import { contactEntries, filledItems } from './sections';
 
 /** Props every template body component receives. */
 export interface BodyProps {
@@ -12,31 +12,15 @@ export interface BodyProps {
 
 /** Contact details as separate nodes, so a template can join them inline or stack them. */
 export function contactItems(cv: CV): ReactNode[] {
-  const { basics } = cv;
-  const items: ReactNode[] = [];
-  if (basics.email)
-    items.push(
-      <a key="email" href={`mailto:${basics.email}`}>
-        {basics.email}
-      </a>,
-    );
-  if (basics.phone)
-    items.push(
-      <a key="phone" href={`tel:${basics.phone.replace(/\s+/g, '')}`}>
-        {basics.phone}
-      </a>,
-    );
-  if (basics.location) items.push(<span key="location">{basics.location}</span>);
-  for (const link of basics.links) {
-    if (link.url)
-      items.push(
-        <a key={link.id} href={link.url}>
-          {displayUrl(link.url)}
-        </a>,
-      );
-    else if (link.label) items.push(<span key={link.id}>{link.label}</span>);
-  }
-  return items;
+  return contactEntries(cv).map((c) =>
+    c.href ? (
+      <a key={c.key} href={c.href}>
+        {c.text}
+      </a>
+    ) : (
+      <span key={c.key}>{c.text}</span>
+    ),
+  );
 }
 
 export function InlineList({ items, separator = '·' }: { items: ReactNode[]; separator?: string }) {

@@ -3,61 +3,124 @@ import { persist } from 'zustand/middleware';
 import { cvSchema, migrateCv } from '../schema/cv.schema';
 import { createEmptyCv } from '../data/defaults';
 import { createSampleCv } from '../data/sampleCv';
+import { newId } from '../lib/id';
 import type { CV, CVMeta } from '../types/cv';
 
 export const STORAGE_KEY = 'cv-generator';
 const BACKUP_KEY = 'cv-generator-backup';
 
 interface CvState {
-  /** null until the user chooses "Start blank" or "Use sample". */
-  cv: CV | null;
-  /**
-   * Bumped whenever the CV is replaced from outside the form (new, sample, import).
-   * The editor is keyed by it so the form remounts with the new values.
-   */
-  revision: number;
-  /** Called by the form. Content only: meta is owned by the toolbar via setMeta. */
-  updateContent: (content: CV) => void;
+  /** All saved CVs. Empty until the user creates one (the Welcome screen shows instead). */
+  cvs: CV[];
+  activeId: string | null;
+  /** Called by the form for a specific CV. Content only: meta is owned by setMeta. */
+  updateContent: (id: string, content: CV) => void;
+  /** Updates the active CV's layout/theme settings. */
   setMeta: (meta: Partial<CVMeta>) => void;
-  replaceCv: (cv: CV) => void;
-  startBlank: () => void;
-  loadSample: () => void;
+  setActive: (id: string) => void;
+  /** Adds a CV (given a fresh id) and makes it active. */
+  addCv: (cv: CV) => void;
+  createBlank: () => void;
+  createSample: () => void;
+  duplicate: (id: string) => void;
+  remove: (id: string) => void;
 }
 
 const now = () => new Date().toISOString();
 
+const touch = (cv: CV, patch: Partial<CV>): CV => ({
+  ...cv,
+  ...patch,
+  meta: { ...cv.meta, ...patch.meta, updatedAt: now() },
+});
+
 export const useCvStore = create<CvState>()(
   persist(
-    (set) => ({
-      cv: null,
-      revision: 0,
-      updateContent: (content) =>
-        set((s) =>
-          s.cv ? { cv: { ...content, id: s.cv.id, meta: { ...s.cv.meta, updatedAt: now() } } } : s,
-        ),
+    (set, get) => ({
+      cvs: [],
+      activeId: null,
+
+      updateContent: (id, content) =>
+        set((s) => ({
+          cvs: s.cvs.map((cv) => (cv.id === id ? touch(cv, { ...content, id, meta: cv.meta }) : cv)),
+        })),
+
       setMeta: (meta) =>
-        set((s) => (s.cv ? { cv: { ...s.cv, meta: { ...s.cv.meta, ...meta, updatedAt: now() } } } : s)),
-      replaceCv: (cv) => set((s) => ({ cv, revision: s.revision + 1 })),
-      startBlank: () => set((s) => ({ cv: createEmptyCv(), revision: s.revision + 1 })),
-      loadSample: () => set((s) => ({ cv: createSampleCv(), revision: s.revision + 1 })),
+        set((s) => ({
+          cvs: s.cvs.map((cv) => (cv.id === s.activeId ? touch(cv, { meta: { ...cv.meta, ...meta } }) : cv)),
+        })),
+
+      setActive: (id) => set({ activeId: id }),
+
+      addCv: (cv) => {
+        const added = { ...cv, id: newId(), meta: { ...cv.meta, updatedAt: now() } };
+        set((s) => ({ cvs: [...s.cvs, added], activeId: added.id }));
+      },
+
+      createBlank: () => get().addCv(createEmptyCv()),
+      createSample: () => get().addCv(createSampleCv()),
+
+      duplicate: (id) => {
+        const source = get().cvs.find((cv) => cv.id === id);
+        if (!source) return;
+        const copy = structuredClone(source);
+        copy.meta.title = `${source.meta.title || 'Untitled CV'} (copy)`;
+        get().addCv(copy);
+      },
+
+      remove: (id) =>
+        set((s) => {
+          const index = s.cvs.findIndex((cv) => cv.id === id);
+          const cvs = s.cvs.filter((cv) => cv.id !== id);
+          if (s.activeId !== id) return { cvs };
+          // Activate the neighbour of the removed CV.
+          const next = cvs[Math.min(index, cvs.length - 1)];
+          return { cvs, activeId: next?.id ?? null };
+        }),
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
-      partialize: (s) => ({ cv: s.cv }),
-      merge: (persisted, current) => {
-        const raw = (persisted as { cv?: unknown } | undefined)?.cv;
-        if (raw == null) return current;
-        const result = cvSchema.safeParse(migrateCv(structuredClone(raw)));
-        if (result.success) return { ...current, cv: result.data };
-        // Keep unreadable data instead of silently overwriting it.
-        try {
-          localStorage.setItem(BACKUP_KEY, JSON.stringify(raw));
-        } catch {
-          /* storage unavailable */
+      version: 2,
+      partialize: (s) => ({ cvs: s.cvs, activeId: s.activeId }),
+      // v1 stored a single CV as { cv }.
+      migrate: (persisted, version) => {
+        if (version < 2) {
+          const cv = (persisted as { cv?: CV | null } | undefined)?.cv;
+          return { cvs: cv ? [cv] : [], activeId: cv?.id ?? null };
         }
-        return current;
+        return persisted;
+      },
+      merge: (persisted, current) => {
+        const state = persisted as { cvs?: unknown[]; activeId?: unknown } | undefined;
+        if (!state || !Array.isArray(state.cvs)) return current;
+
+        const cvs: CV[] = [];
+        const unreadable: unknown[] = [];
+        for (const raw of state.cvs) {
+          const result = cvSchema.safeParse(migrateCv(structuredClone(raw)));
+          if (result.success) cvs.push(result.data);
+          else unreadable.push(raw);
+        }
+        // Keep unreadable data instead of silently dropping it.
+        if (unreadable.length) {
+          try {
+            localStorage.setItem(BACKUP_KEY, JSON.stringify(unreadable));
+          } catch {
+            /* storage unavailable */
+          }
+        }
+        const activeId = cvs.some((cv) => cv.id === state.activeId) ? (state.activeId as string) : (cvs[0]?.id ?? null);
+        return { ...current, cvs, activeId };
       },
     },
   ),
 );
+
+export function useActiveCv(): CV | null {
+  return useCvStore((s) => s.cvs.find((cv) => cv.id === s.activeId) ?? null);
+}
+
+export function getActiveCv(): CV | null {
+  const { cvs, activeId } = useCvStore.getState();
+  return cvs.find((cv) => cv.id === activeId) ?? null;
+}

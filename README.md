@@ -1,6 +1,6 @@
 # CV Generator
 
-A static web app for building a CV in the browser and exporting it to PDF. There is no backend: your data stays in your browser's `localStorage`.
+A static web app for building a CV in the browser and exporting it to PDF. There is no backend: your data stays in your browser's `localStorage`. It can be installed as an app and works offline.
 
 ## Getting started
 
@@ -20,10 +20,12 @@ npm run dev        # http://localhost:5173
 ## Using it
 
 - **Start blank** or **Use sample** on first launch. Edits save automatically.
-- Open **Design** at the top of the form to pick a template (Classic, Modern, Minimal), accent color, font, font size, line spacing, paper size, and the CV language (English or Indonesian headings). You can also reorder or hide sections there.
+- Keep several CVs (for example one per job application). Use the CV menu at the top left to switch, create, duplicate, or delete them. Rename a CV in **Design → CV name**.
+- Open **Design** at the top of the form to pick a template (Classic, Modern, Minimal, Timeline, Bold), accent color, font, font size, line spacing, paper size, and the CV language (English or Indonesian headings). You can also reorder or hide sections there.
 - Drag the ⋮⋮ handle to reorder items. With the keyboard: focus the handle, press Space, move with the arrow keys, then press Space again.
-- **Export PDF** (or Ctrl/Cmd+P) opens the print dialog. Choose **Save as PDF**. For the cleanest result, turn off "Headers and footers" in the dialog. The file name defaults to `CV-<Your-Name>`.
-- **Export JSON** / **Import** back up your CV or move it to another device.
+- **Download PDF** saves `CV-<Your-Name>.pdf` directly. The PDF fonts cover Latin script only; for other scripts use **Print**.
+- **Print** (or Ctrl/Cmd+P) opens the print dialog; choose **Save as PDF**. Turn off "Headers and footers" in the dialog for the cleanest result.
+- **Export JSON** backs up the current CV. **Import** adds a CV from such a file (it never overwrites an existing one).
 
 The red lines on the preview show approximately where pages break.
 

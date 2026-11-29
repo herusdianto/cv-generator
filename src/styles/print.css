@@ -16,10 +16,24 @@
   padding: 12mm 0;
 }
 
-/* Modern: tinted sidebar. On screen it is a background on the paper. */
+/* Two-column templates: a full-height sidebar. On screen it is a background on the paper. */
+.cv-sidebar {
+  background-image: linear-gradient(to right, var(--cv-side-bg) 0 var(--cv-side-w), transparent var(--cv-side-w));
+}
 .cv-modern {
-  --cv-tint: color-mix(in srgb, var(--cv-accent) 9%, #fff);
-  background-image: linear-gradient(to right, var(--cv-tint) 0 33%, transparent 33%);
+  --cv-side-w: 33%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 9%, #fff);
+}
+.cv-timeline {
+  --cv-side-w: 35%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 55%, #0f172a);
+  --cv-dark: var(--cv-side-bg);
+}
+/* Bold tints the whole page, using the same full-height layer at 100% width. */
+.cv-bold {
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 6%, #e2e3e6);
+  --cv-ink: #1c1c1c;
 }
 
 .cv-paper a {
@@ -44,7 +58,7 @@
 @media print {
   /*
    * Only <html> paints the white page (as the canvas). Everything above it, body included, is
-   * transparent so the Modern sidebar layer (z-index -1) is not covered.
+   * transparent so the sidebar layer (z-index -1) is not covered.
    */
   html {
     background: #fff !important;
@@ -66,7 +80,7 @@
     overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
-    /* Transparent (the page is white via html/body) so the Modern sidebar layer below shows through. */
+    /* Transparent (the page is white via html/body) so the sidebar layer below shows through. */
     background: transparent !important;
   }
 
@@ -84,20 +98,20 @@
   }
 
   /*
-   * In print, a fixed element repeats on every page, so the sidebar tint reaches the bottom
+   * In print, a fixed element repeats on every page, so the sidebar reaches the bottom
    * of the last page too (a background on the paper would stop where the content ends).
    */
-  .cv-modern {
+  .cv-sidebar {
     background: transparent !important;
   }
-  .cv-modern::before {
+  .cv-sidebar::before {
     content: '';
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
-    width: 33%;
-    background: var(--cv-tint);
+    width: var(--cv-side-w);
+    background: var(--cv-side-bg);
     z-index: -1;
   }
 

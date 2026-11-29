@@ -14,7 +14,7 @@ import type {
 
 export function createMeta(): CVMeta {
   return {
-    title: 'My CV',
+    title: 'Untitled CV',
     template: 'classic',
     paperSize: 'A4',
     theme: { accent: '#1f4e79', font: 'Inter', fontSize: 10, lineHeight: DEFAULT_LINE_HEIGHT },

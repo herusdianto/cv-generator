@@ -1,5 +1,33 @@
 import { SECTION_KEYS } from '../../schema/cv.schema';
-import type { CV, SectionKey } from '../../types/cv';
+import { displayUrl } from '../../lib/format';
+import type { CV, SectionKey, TemplateKey } from '../../types/cv';
+
+/** Sections a two-column template puts in its sidebar; the rest go in the main column. */
+export const SIDEBAR_SECTIONS: Partial<Record<TemplateKey, readonly SectionKey[]>> = {
+  modern: ['skills', 'languages', 'certifications'],
+  timeline: ['education', 'skills', 'languages', 'certifications'],
+  bold: ['skills', 'languages'],
+};
+
+export interface ContactEntry {
+  key: string;
+  text: string;
+  href?: string;
+}
+
+/** Contact line entries, shared by the HTML templates and the PDF document. */
+export function contactEntries(cv: CV): ContactEntry[] {
+  const { basics } = cv;
+  const entries: ContactEntry[] = [];
+  if (basics.email) entries.push({ key: 'email', text: basics.email, href: `mailto:${basics.email}` });
+  if (basics.phone) entries.push({ key: 'phone', text: basics.phone, href: `tel:${basics.phone.replace(/\s+/g, '')}` });
+  if (basics.location) entries.push({ key: 'location', text: basics.location });
+  for (const link of basics.links) {
+    if (link.url) entries.push({ key: link.id, text: displayUrl(link.url), href: link.url });
+    else if (link.label) entries.push({ key: link.id, text: link.label });
+  }
+  return entries;
+}
 
 /** Items worth printing in each list section (blank items added in the editor are skipped). */
 export const filledItems = {

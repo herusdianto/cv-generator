@@ -2,15 +2,14 @@ import type { ReactNode } from 'react';
 import { getDictionary } from '../../i18n';
 import { cleanList, formatYearMonth } from '../../lib/format';
 import type { CV, SectionKey } from '../../types/cv';
-import { filledItems, visibleSections } from './sections';
+import { filledItems, SIDEBAR_SECTIONS, visibleSections } from './sections';
 import { contactItems, SECTION_BODIES, type BodyProps } from './shared';
 
-/** Short sections that go in the sidebar; everything else goes in the main column. */
-export const MODERN_SIDEBAR: readonly SectionKey[] = ['skills', 'languages', 'certifications'];
+const MODERN_SIDEBAR: readonly SectionKey[] = SIDEBAR_SECTIONS.modern ?? [];
 
 /**
  * Two columns: a tinted sidebar (contact, skills, languages, certifications) and a main column.
- * The sidebar tint is a background on the paper itself (see .cv-modern in print.css),
+ * The sidebar tint is a background on the paper itself (see .cv-sidebar in print.css),
  * so it runs the full height of every printed page.
  */
 export function ModernTemplate({ cv }: { cv: CV }) {

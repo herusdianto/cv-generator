@@ -18,19 +18,23 @@ A static web app (no backend) for building a CV through a form, seeing a live pr
 | Per-section CV form | Personal info, summary, work experience, education, skills, projects, certifications, languages, links |
 | Dynamic items | Add, remove, and reorder items (drag & drop) in each section |
 | Live preview | A4 view next to the form, updates as you type |
-| 2–3 templates | e.g. *Classic* (single column, ATS-friendly), *Modern* (two columns), *Minimal* |
+| 5 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page) |
 | PDF export | A4/Letter size, clean margins, selectable text |
 | Autosave | To `localStorage`, so data survives a page reload |
 | JSON import/export | Backup and moving between devices |
 | Profile photo (optional) | Center-cropped to a square and resized in the browser, stored as a data URL |
 
-### Later
+### Added after the MVP (phases 5–7)
 - Theme customization: accent color, font, font size, line spacing.
 - Reorder and show/hide CV sections.
-- Multiple CVs (e.g. one version per job application).
+- Multiple CVs (e.g. one version per job application), with duplicate and delete.
 - Section labels in two languages (Indonesian / English).
+- One-click PDF download (react-pdf), alongside print-to-PDF.
+- PWA: installable, works offline, asks before updating.
+
+### Later
 - Import/export compatible with the [JSON Resume](https://jsonresume.org/schema) schema.
-- PWA for offline use.
+- A "References" section (the Timeline template's inspiration has one).
 
 ## 3. Technology Choices
 
@@ -83,6 +87,12 @@ A static web app (no backend) for building a CV through a form, seeing a live pr
 
 **Recommendation:** start with **A**, then add **B** as a "Download PDF" button if one-click download is needed.
 
+**Implemented:** both. **Download PDF** (B) is the primary button; **Print** (A) stays for anything the PDF fonts don't cover. Notes on B:
+- The PDF templates live in `features/export/pdf/CvPdfDocument.tsx` and mirror the HTML templates; change both together.
+- react-pdf can't use WOFF2 or variable fonts, so the PDF uses static WOFF files from `@fontsource/*` (Latin subset only). Other scripts need **Print**.
+- Ligatures and heading letter spacing are turned off in the PDF because both break text extraction (ATS).
+- react-pdf (~470 KB gzip) is lazy-loaded on the first download and precached for offline use.
+
 CSS print notes:
 ```css
 @page { size: A4; margin: 0; }
@@ -106,7 +116,7 @@ interface CV {
   id: string;
   meta: {
     title: string;
-    template: 'classic' | 'modern' | 'minimal';
+    template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold';
     paperSize: 'A4' | 'Letter';
     theme: { accent: string; font: string; fontSize: number; lineHeight: number };  // fontSize in pt
     sectionOrder: SectionKey[];
@@ -156,7 +166,7 @@ cv-generator/
     ├── i18n/{en,id}.ts           # text printed on the CV (headings, months, "Present")
     ├── types/cv.ts               # types inferred from the schema
     ├── schema/cv.schema.ts       # Zod
-    ├── store/useCvStore.ts       # Zustand + persist
+    ├── store/useCvStore.ts       # Zustand + persist: { cvs, activeId } (v1 stored a single cv)
     ├── data/
     │   ├── defaults.ts           # empty CV + new-item factories
     │   └── sampleCv.ts           # fictional sample data
@@ -175,13 +185,16 @@ cv-generator/
     │   │   ├── index.ts          # registry + font stacks
     │   │   ├── sections.ts       # filled items, visible section order
     │   │   ├── shared.tsx        # section bodies reused by templates
-    │   │   ├── Classic.tsx
-    │   │   ├── Modern.tsx
-    │   │   └── Minimal.tsx
+    │   │   ├── icons.ts, Icon.tsx # small icons shared with the PDF
+    │   │   ├── Classic.tsx, Modern.tsx, Minimal.tsx, Timeline.tsx, Bold.tsx
     │   ├── export/
     │   │   ├── printPdf.ts       # option A + PDF file name on beforeprint
+    │   │   ├── pdf/              # option B: react-pdf templates, fonts, download (lazy-loaded)
     │   │   └── jsonIO.ts         # JSON import/export
-    │   └── toolbar/Toolbar.tsx
+    │   └── toolbar/
+    │       ├── Toolbar.tsx
+    │       └── CvSwitcher.tsx    # switch / new / duplicate / delete CVs
+    ├── UpdatePrompt.tsx          # service worker registration + "new version" notice
     └── styles/print.css
 ```
 
@@ -211,11 +224,11 @@ cv-generator/
 
 ## 9. User Flow
 
-1. Open the app. If there is data in `localStorage`, load it. Otherwise offer "Start blank" or "Use sample".
+1. Open the app. If there are saved CVs, open the last active one. Otherwise offer "Start blank" or "Use sample". The CV menu in the toolbar switches between CVs.
 2. Fill in the form. The store updates with a ~300 ms debounce, the preview follows, and data autosaves.
 3. Pick a template and theme.
-4. Click **Export → PDF**. The print dialog opens with a suggested file name `CV-<Name>.pdf` (set via `document.title`).
-5. (Optional) Click **Export → JSON** for a backup.
+4. Click **Download PDF** to save `CV-<Name>.pdf` directly, or **Print** to use the browser dialog ("Save as PDF").
+5. (Optional) Click **Export JSON** for a backup. **Import** adds a CV from a JSON file.
 
 ## 10. Non-Functional Requirements
 
@@ -243,4 +256,4 @@ npm run build        # produces dist/ (static)
 | 4 | PDF export via print CSS + JSON import/export | 0.5 day | Done |
 | 5 | Modern & Minimal templates + theme customization | 1 day | Done |
 | 6 | Mobile responsiveness, i18n labels, polish, deploy | 1 day | Done |
-| 7 (optional) | One-click PDF download with @react-pdf/renderer, multiple CVs, PWA | 2 days |  |
+| 7 (optional) | One-click PDF download with @react-pdf/renderer, multiple CVs, PWA | 2 days | Done |

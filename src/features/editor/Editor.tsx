@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cvSchema } from '../../schema/cv.schema';
-import { useCvStore } from '../../store/useCvStore';
+import { getActiveCv, useActiveCv, useCvStore } from '../../store/useCvStore';
 import type { CV } from '../../types/cv';
 import { DesignPanel } from '../design/DesignPanel';
 import {
@@ -34,16 +34,18 @@ const SYNC_DELAY_MS = 250;
 
 /**
  * One form for the whole CV. Values flow one way: form -> store (debounced) -> preview + localStorage.
- * When the CV is replaced from outside (import, new, sample), App remounts this component.
+ * App keys this component by CV id, so switching CVs remounts it with that CV's values.
  */
 export function Editor() {
   const updateContent = useCvStore((s) => s.updateContent);
-  const [defaultValues] = useState(() => useCvStore.getState().cv!);
+  const [defaultValues] = useState(() => getActiveCv()!);
   const form = useForm<CV>({ defaultValues, resolver: zodResolver(cvSchema), mode: 'onChange' });
 
   useEffect(() => {
     let timer: number | undefined;
-    const sync = () => updateContent(structuredClone(form.getValues()));
+    const cvId = defaultValues.id;
+    // Always writes to this editor's CV, even if another CV became active in the meantime.
+    const sync = () => updateContent(cvId, structuredClone(form.getValues()));
     const subscription = form.watch(() => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -64,11 +66,15 @@ export function Editor() {
     window.addEventListener('pagehide', flush);
     return () => {
       subscription.unsubscribe();
-      window.clearTimeout(timer);
+      // Save a pending edit when switching to another CV.
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        sync();
+      }
       window.removeEventListener('beforeprint', flush, { capture: true });
       window.removeEventListener('pagehide', flush);
     };
-  }, [form, updateContent]);
+  }, [form, updateContent, defaultValues.id]);
 
   return (
     <FormProvider {...form}>
@@ -106,7 +112,7 @@ export function Editor() {
 }
 
 function DesignSection() {
-  const meta = useCvStore((s) => s.cv?.meta);
+  const meta = useActiveCv()?.meta;
   return meta ? <DesignPanel meta={meta} /> : null;
 }
 

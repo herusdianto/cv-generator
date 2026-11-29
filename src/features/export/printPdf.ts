@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useCvStore } from '../../store/useCvStore';
+import { getActiveCv } from '../../store/useCvStore';
 import { cvFileBaseName } from './jsonIO';
 
 /**
@@ -18,7 +18,7 @@ export function usePdfFileName(): void {
   useEffect(() => {
     let previous: string | null = null;
     const before = () => {
-      const cv = useCvStore.getState().cv;
+      const cv = getActiveCv();
       if (!cv) return;
       previous = document.title;
       document.title = cvFileBaseName(cv);

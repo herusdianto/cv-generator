@@ -6,6 +6,9 @@ export interface CvDictionary {
   months: readonly string[];
   present: string;
   contact: string;
+  phone: string;
+  email: string;
+  address: string;
   gpa: string;
   tech: string;
   yourName: string;

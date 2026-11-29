@@ -1,8 +1,10 @@
 import type { ComponentType } from 'react';
 import type { CV, TemplateKey } from '../../types/cv';
+import { BoldTemplate } from './Bold';
 import { ClassicTemplate } from './Classic';
 import { MinimalTemplate } from './Minimal';
 import { ModernTemplate } from './Modern';
+import { TimelineTemplate } from './Timeline';
 
 export interface TemplateDefinition {
   key: TemplateKey;
@@ -26,7 +28,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     name: 'Modern',
     description: 'Two columns with a tinted sidebar',
     Component: ModernTemplate,
-    paperClassName: 'cv-pad-y cv-modern',
+    paperClassName: 'cv-pad-y cv-sidebar cv-modern',
   },
   {
     key: 'minimal',
@@ -34,6 +36,20 @@ export const TEMPLATES: TemplateDefinition[] = [
     description: 'Light type, labels in the margin',
     Component: MinimalTemplate,
     paperClassName: 'cv-pad',
+  },
+  {
+    key: 'timeline',
+    name: 'Timeline',
+    description: 'Dark sidebar, experience as a timeline',
+    Component: TimelineTemplate,
+    paperClassName: 'cv-pad-y cv-sidebar cv-timeline',
+  },
+  {
+    key: 'bold',
+    name: 'Bold',
+    description: 'Big name and headings on a tinted page',
+    Component: BoldTemplate,
+    paperClassName: 'cv-pad cv-sidebar cv-bold',
   },
 ];
 

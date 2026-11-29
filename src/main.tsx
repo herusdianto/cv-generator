@@ -9,9 +9,11 @@ import '@fontsource-variable/lora';
 import './index.css';
 import './styles/print.css';
 import App from './App';
+import { UpdatePrompt } from './UpdatePrompt';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <UpdatePrompt />
   </StrictMode>,
 );

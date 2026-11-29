@@ -4,11 +4,14 @@ import { ArchTemplate } from './Arch';
 import { BoldTemplate } from './Bold';
 import { ClassicTemplate } from './Classic';
 import { CreativeTemplate } from './Creative';
+import { ExecutiveTemplate } from './Executive';
 import { FrameTemplate } from './Frame';
 import { MinimalTemplate } from './Minimal';
 import { ModernTemplate } from './Modern';
 import { SlateTemplate } from './Slate';
 import { StudioTemplate } from './Studio';
+import { TerminalTemplate } from './Terminal';
+import { TilesTemplate } from './Tiles';
 import { TimelineTemplate } from './Timeline';
 import { WaveTemplate } from './Wave';
 
@@ -99,6 +102,27 @@ export const TEMPLATES: TemplateDefinition[] = [
     Component: ArchTemplate,
     paperClassName: 'cv-sidebar cv-arch',
   },
+  {
+    key: 'executive',
+    name: 'Executive',
+    description: 'Formal serif, centered, ATS-friendly',
+    Component: ExecutiveTemplate,
+    paperClassName: 'cv-executive',
+  },
+  {
+    key: 'tiles',
+    name: 'Tiles',
+    description: 'White cards on gray, skill pills',
+    Component: TilesTemplate,
+    paperClassName: 'cv-sidebar cv-tiles',
+  },
+  {
+    key: 'terminal',
+    name: 'Terminal',
+    description: 'Code-editor look for developers',
+    Component: TerminalTemplate,
+    paperClassName: 'cv-sidebar cv-terminal',
+  },
 ];
 
 export function getTemplate(key: TemplateKey): TemplateDefinition {
@@ -112,6 +136,7 @@ export const FONTS = [
   { key: 'Source Sans 3', stack: '"Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif' },
   { key: 'Source Serif 4', stack: '"Source Serif 4 Variable", Georgia, ui-serif, serif' },
   { key: 'Lora', stack: '"Lora Variable", Georgia, ui-serif, serif' },
+  { key: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace' },
 ] as const;
 
 export function fontStack(font: string): string {

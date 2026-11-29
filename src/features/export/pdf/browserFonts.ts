@@ -2,7 +2,7 @@ import { registerPdfFonts } from './fonts';
 
 // Vite emits each WOFF as a hashed asset and gives us its URL. Files are only fetched when a PDF uses them.
 const FONT_URLS = import.meta.glob<string>(
-  '/node_modules/@fontsource/{inter,roboto,source-sans-3,source-serif-4,lora}/files/*-latin-{300,400,500,600,700,800}-normal.woff',
+  '/node_modules/@fontsource/{inter,roboto,source-sans-3,source-serif-4,lora,jetbrains-mono}/files/*-latin-{300,400,500,600,700,800}-normal.woff',
   { query: '?url', import: 'default', eager: true },
 );
 

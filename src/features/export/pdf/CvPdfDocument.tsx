@@ -20,6 +20,7 @@ import type { CV, SectionKey } from '../../../types/cv';
 import { contactIcon } from '../../templates/icons';
 import { contactEntries, filledItems, isLongContact, SIDEBAR_SECTIONS, visibleSections } from '../../templates/sections';
 import { PDF_FONT_PACKAGES } from './fonts';
+import { renderExtraPage } from './extraTemplates';
 import { renderMorePage } from './moreTemplates';
 
 /*
@@ -43,7 +44,7 @@ export function CvPdfDocument({ cv }: { cv: CV }) {
     fontFeatureSettings: { liga: false, clig: false },
   };
   const size = paperSize === 'Letter' ? 'LETTER' : 'A4';
-  const more = renderMorePage(template, c, size, pageStyle);
+  const more = renderMorePage(template, c, size, pageStyle) ?? renderExtraPage(template, c, size, pageStyle);
 
   return (
     <Document

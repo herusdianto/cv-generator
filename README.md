@@ -23,7 +23,7 @@ npm run dev        # http://localhost:5173
 - Add a photo in **Personal info → Photo**. It is cropped to a square and stored with the CV and shown by every template.
 - Skill groups can have an optional level (1–5), shown as a bar in the Wave template.
 - Keep several CVs (for example one per job application). Use the CV menu at the top left to switch, create, duplicate, or delete them. Rename a CV in **Design → CV name**.
-- Open **Design** at the top of the form to pick one of 11 templates (Classic, Modern, Minimal, Timeline, Bold, Wave, Creative, Frame, Slate, Studio, Arch), accent color, font, font size, line spacing, paper size, and the CV language (English or Indonesian headings). You can also reorder or hide sections there.
+- Open **Design** at the top of the form to pick one of 14 templates (Classic, Modern, Minimal, Timeline, Bold, Wave, Creative, Frame, Slate, Studio, Arch, Executive, Tiles, Terminal), accent color, font, font size, line spacing, paper size, and the CV language (English or Indonesian headings). You can also reorder or hide sections there.
 - Drag the ⋮⋮ handle to reorder items. With the keyboard: focus the handle, press Space, move with the arrow keys, then press Space again.
 - **Download PDF** saves `CV-<Your-Name>.pdf` directly. The PDF fonts cover Latin script only; for other scripts use **Print**.
 - **Print** (or Ctrl/Cmd+P) opens the print dialog; choose **Save as PDF**. Turn off "Headers and footers" in the dialog for the cleanest result.

@@ -262,7 +262,62 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
   );
   return (
     <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
-      {template === 'creative' ? (
+      {template === 'executive' ? (
+        <div className="flex h-full flex-col items-center space-y-1 p-2">
+          <div className="h-[4px] w-3/5 rounded-sm bg-neutral-700" />
+          <div className="h-[2px] w-2/5" style={{ background: accent }} />
+          <div className="w-full border-y py-px" style={{ borderColor: accent }} />
+          {[0, 1].map((i) => (
+            <div key={i} className="w-full space-y-1">
+              <div className="flex items-center gap-1">
+                <div className="h-px flex-1 bg-neutral-300" />
+                <div className="h-[3px] w-1/4 rounded-full bg-neutral-600" />
+                <div className="h-px flex-1 bg-neutral-300" />
+              </div>
+              {line('95%')}
+              {line('80%')}
+            </div>
+          ))}
+        </div>
+      ) : template === 'tiles' ? (
+        <div className="h-full space-y-1 p-1" style={{ background: `color-mix(in srgb, ${accent} 5%, #eef0f3)` }}>
+          <div className="flex items-center gap-1 rounded-sm bg-white p-1">
+            <div className="size-2.5 rounded-sm bg-neutral-300" />
+            <div className="flex-1 space-y-0.5">
+              {line('70%', true)}
+              <div className="h-[3px] w-2/5 rounded-full" style={{ background: accent }} />
+            </div>
+          </div>
+          <div className="grid grid-cols-[60%_40%] gap-1">
+            <div className="space-y-1 rounded-sm bg-white p-1">
+              {line('90%')}
+              {line('80%')}
+              {line('85%')}
+            </div>
+            <div className="flex flex-wrap content-start gap-0.5 rounded-sm bg-white p-1">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-[4px] w-[40%] rounded-full" style={{ background: `color-mix(in srgb, ${accent} 25%, #fff)` }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : template === 'terminal' ? (
+        <div className="h-full space-y-1 p-1" style={{ background: `color-mix(in srgb, ${accent} 6%, #0d1117)` }}>
+          <div className="flex gap-0.5 rounded-sm bg-[#161b22] p-0.5">
+            {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
+              <div key={c} className="size-1 rounded-full" style={{ background: c }} />
+            ))}
+          </div>
+          <div className="h-[2px] w-1/4 rounded-full bg-[#7ee787]" />
+          <div className="h-[4px] w-3/5 rounded-sm bg-white/90" />
+          <div className="h-[2px] w-2/5 rounded-full" style={{ background: `color-mix(in srgb, ${accent} 45%, #9cdcfe)` }} />
+          <div className="h-[3px] w-3/4 rounded-full bg-white/30" />
+          <div className="flex gap-0.5">
+            <div className="h-[3px] w-1/5 rounded-full" style={{ background: `color-mix(in srgb, ${accent} 45%, #9cdcfe)` }} />
+            <div className="h-[3px] w-2/5 rounded-full bg-[#e3b341]" />
+          </div>
+        </div>
+      ) : template === 'creative' ? (
         <div className="grid h-full grid-cols-[62%_38%]">
           <div className="space-y-1 p-1.5">
             <div className="h-[6px] w-4/5 rounded-sm bg-neutral-700" />

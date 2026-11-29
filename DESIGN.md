@@ -18,7 +18,7 @@ A static web app (no backend) for building a CV through a form, seeing a live pr
 | Per-section CV form | Personal info, summary, work experience, education, skills, projects, certifications, languages, links |
 | Dynamic items | Add, remove, and reorder items (drag & drop) in each section |
 | Live preview | A4 view next to the form, updates as you type |
-| 11 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page), *Wave* (dark page, curved header, skill bars), *Creative* (vertical headings, accent band, dark panel, years of experience), *Frame* (white card in a dark frame), *Slate* (dark sidebar with accent diagonal), *Studio* (photo-topped dark column, stacked years), *Arch* (round photo, serif type, arch panel) |
+| 14 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page), *Wave* (dark page, curved header, skill bars), *Creative* (vertical headings, accent band, dark panel, years of experience), *Frame* (white card in a dark frame), *Slate* (dark sidebar with accent diagonal), *Studio* (photo-topped dark column, stacked years), *Arch* (round photo, serif type, arch panel), *Executive* (formal serif, centered, ATS-friendly), *Tiles* (white cards on gray, skill pills), *Terminal* (code-editor look in JetBrains Mono) |
 | PDF export | A4/Letter size, clean margins, selectable text |
 | Autosave | To `localStorage`, so data survives a page reload |
 | JSON import/export | Backup and moving between devices |
@@ -117,7 +117,7 @@ interface CV {
   meta: {
     title: string;
     template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold' | 'wave'
-      | 'creative' | 'frame' | 'slate' | 'studio' | 'arch';
+      | 'creative' | 'frame' | 'slate' | 'studio' | 'arch' | 'executive' | 'tiles' | 'terminal';
     paperSize: 'A4' | 'Letter';
     theme: { accent: string; font: string; fontSize: number; lineHeight: number };  // fontSize in pt
     sectionOrder: SectionKey[];
@@ -187,10 +187,11 @@ cv-generator/
     │   │   ├── sections.ts       # filled items, visible section order
     │   │   ├── shared.tsx        # section bodies reused by templates
     │   │   ├── icons.ts, Icon.tsx # small icons shared with the PDF
-    │   │   ├── Classic, Modern, Minimal, Timeline, Bold, Wave, Creative, Frame, Slate, Studio, Arch (.tsx)
+    │   │   ├── Classic, Modern, Minimal, Timeline, Bold, Wave, Creative, Frame, Slate, Studio, Arch,
+    │   │   │                     #   Executive, Tiles, Terminal (.tsx)
     │   ├── export/
     │   │   ├── printPdf.ts       # option A + PDF file name on beforeprint
-    │   │   ├── pdf/              # option B (lazy-loaded): CvPdfDocument + moreTemplates (templates),
+    │   │   ├── pdf/              # option B (lazy-loaded): CvPdfDocument + moreTemplates + extraTemplates,
     │   │   │                     #   common (shared pieces), fonts, downloadPdf
     │   │   └── jsonIO.ts         # JSON import/export
     │   └── toolbar/

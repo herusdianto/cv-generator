@@ -70,7 +70,7 @@ describe('CvPdfDocument', () => {
     registerPdfFonts((pkg, file) => resolve('node_modules/@fontsource', pkg, 'files', file));
   });
 
-  it.each(['classic', 'modern', 'minimal', 'timeline', 'bold', 'wave', 'creative', 'frame', 'slate', 'studio', 'arch'] as const)('renders the %s template on one page', async (template) => {
+  it.each(['classic', 'modern', 'minimal', 'timeline', 'bold', 'wave', 'creative', 'frame', 'slate', 'studio', 'arch', 'executive', 'tiles', 'terminal'] as const)('renders the %s template on one page', async (template) => {
     const cv = createSampleCv();
     cv.meta.template = template;
     const pdf = await render(cv, template);
@@ -78,7 +78,7 @@ describe('CvPdfDocument', () => {
     expect(pageCount(pdf)).toBe(1);
   });
 
-  it.each(['classic', 'modern', 'minimal', 'timeline', 'bold', 'wave', 'creative', 'frame', 'slate', 'studio', 'arch'] as const)('breaks a long %s CV across pages', async (template) => {
+  it.each(['classic', 'modern', 'minimal', 'timeline', 'bold', 'wave', 'creative', 'frame', 'slate', 'studio', 'arch', 'executive', 'tiles', 'terminal'] as const)('breaks a long %s CV across pages', async (template) => {
     expect(pageCount(await render(longSample(template), `${template}-long`))).toBeGreaterThanOrEqual(2);
   });
 

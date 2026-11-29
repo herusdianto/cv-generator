@@ -80,6 +80,24 @@
   --cv-arch: color-mix(in srgb, var(--cv-accent) 14%, #d3c9b6);
   --cv-arch-deep: color-mix(in srgb, var(--cv-accent) 22%, #9c8f78);
 }
+/* Executive: generous margins. */
+.cv-executive {
+  padding: 16mm 18mm;
+}
+/* Tiles: soft gray page; the white cards are drawn by the template. */
+.cv-tiles {
+  padding: 10mm;
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 5%, #eef0f3);
+  --cv-tint: color-mix(in srgb, var(--cv-accent) 12%, #fff);
+}
+/* Terminal: dark editor page. */
+.cv-terminal {
+  padding: 10mm 12mm;
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 6%, #0d1117);
+  --cv-term-hi: color-mix(in srgb, var(--cv-accent) 45%, #9cdcfe);
+}
 /* Bold tints the whole page, using the same full-height layer at 100% width. */
 .cv-bold {
   --cv-side-w: 100%;

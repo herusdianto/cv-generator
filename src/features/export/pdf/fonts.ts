@@ -10,6 +10,7 @@ export const PDF_FONT_PACKAGES: Record<string, string> = {
   'Source Sans 3': 'source-sans-3',
   'Source Serif 4': 'source-serif-4',
   Lora: 'lora',
+  'JetBrains Mono': 'jetbrains-mono',
 };
 
 /** Weights the PDF templates use. */

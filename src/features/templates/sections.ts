@@ -13,6 +13,7 @@ export const SIDEBAR_SECTIONS: Partial<Record<TemplateKey, readonly SectionKey[]
   slate: ['education', 'languages', 'certifications'],
   studio: ['education', 'certifications'],
   arch: ['skills', 'languages'],
+  tiles: ['skills', 'languages', 'education', 'certifications'],
 };
 
 export interface ContactEntry {

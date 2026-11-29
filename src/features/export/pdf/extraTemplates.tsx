@@ -8,7 +8,7 @@ import { TERM } from '../../templates/Terminal';
 import { Bullets, link, mix, MM, PdfIcon, SectionBody, type Ctx } from './common';
 
 /*
- * PDF versions of the Executive, Tiles, and Terminal templates (units are pt).
+ * PDF versions of the Ribbon, Executive, Tiles, and Terminal templates (units are pt).
  * They mirror the HTML templates in features/templates; when you change one, change the other.
  * Spacing goes between items only (react-pdf counts trailing margins when deciding page breaks).
  */
@@ -46,6 +46,12 @@ export function renderExtraPage(template: TemplateKey, c: Ctx, size: PageSize, p
           <Tiles c={c} />
         </Page>
       );
+    case 'ribbon':
+      return (
+        <Page size={size} style={{ ...pageStyle, paddingTop: 14 * MM, paddingBottom: 14 * MM, paddingRight: 16 * MM, color: '#404040' }}>
+          <Ribbon c={c} />
+        </Page>
+      );
     case 'terminal':
       return (
         <Page size={size} style={{ ...pageStyle, fontFamily: MONO, fontSize: c.F * 0.95, paddingVertical: 10 * MM, paddingHorizontal: 12 * MM, color: TERM.text }}>
@@ -56,6 +62,156 @@ export function renderExtraPage(template: TemplateKey, c: Ctx, size: PageSize, p
     default:
       return null;
   }
+}
+
+/* ---------- Ribbon ---------- */
+
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '';
+  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0]];
+  return letters.map((w) => w[0]!.toUpperCase()).join('');
+}
+
+function Ribbon({ c }: { c: Ctx }) {
+  const { basics } = c.cv;
+  const { F, t } = c;
+  const contacts = contactEntries(c.cv);
+  const name = basics.fullName || t.yourName;
+  const ink = '#171717';
+  const pale = mix(c.accent, '#ffffff', 0.18);
+  const muted = { fontSize: F * 0.92, fontWeight: 500, color: '#737373' };
+  const indent = 16 * MM;
+
+  const dots = (level: number) => (
+    <View style={{ flexDirection: 'row' }}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <View key={i} style={{ width: F * 0.6, height: F * 0.6, borderRadius: F * 0.3, marginLeft: F * 0.25, backgroundColor: i <= level ? c.accent : pale }} />
+      ))}
+    </View>
+  );
+
+  const titleRow = (title: string, date: string) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ flex: 1, fontWeight: 700, color: ink, paddingRight: F }}>{title}</Text>
+      {date ? <Text style={muted}>{date}</Text> : null}
+    </View>
+  );
+
+  const body = (key: SectionKey): ReactNode => {
+    const { cv } = c;
+    switch (key) {
+      case 'experience': {
+        const items = filledItems.experience(cv);
+        return items.map((e, i) => (
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.9) }}>
+            {titleRow(e.position, formatDateRange(e.startDate, e.endDate, e.current, t))}
+            {e.company || e.location ? <Text style={{ fontWeight: 500, color: c.accent }}>{[e.company, e.location].filter(Boolean).join(' · ')}</Text> : null}
+            {cleanList(e.highlights).length > 0 && <Bullets c={c} items={cleanList(e.highlights)} />}
+          </View>
+        ));
+      }
+      case 'education': {
+        const items = filledItems.education(cv);
+        return items.map((e, i) => (
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.7) }}>
+            {titleRow([e.degree, e.field].filter(Boolean).join(', '), formatDateRange(e.startDate, e.endDate, false, t))}
+            <Text style={{ color: c.accent }}>{[e.institution, e.gpa && `${t.gpa} ${e.gpa}`].filter(Boolean).join(' · ')}</Text>
+          </View>
+        ));
+      }
+      case 'skills': {
+        const items = filledItems.skills(cv);
+        return (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {items.map((s, i) => (
+              <View key={s.id} wrap={false} style={{ width: '50%', paddingRight: i % 2 === 0 ? 4 * MM : 0, paddingLeft: i % 2 === 1 ? 4 * MM : 0, marginBottom: F * 0.6 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ fontWeight: 600, color: ink }}>{s.name}</Text>
+                  {s.level > 0 ? dots(s.level) : null}
+                </View>
+                {cleanList(s.keywords).length > 0 ? <Text style={{ fontSize: F * 0.92 }}>{cleanList(s.keywords).join(', ')}</Text> : null}
+              </View>
+            ))}
+          </View>
+        );
+      }
+      case 'certifications': {
+        const items = filledItems.certifications(cv);
+        return items.map((cert, i) => (
+          <View key={cert.id} wrap={false} style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: gap(i, items.length, F * 0.4) }}>
+            <Text style={{ flex: 1, paddingRight: F }}>
+              <Text style={{ fontWeight: 700, color: ink }}>{cert.name}</Text>
+              {cert.issuer ? ` — ${cert.issuer}` : ''}
+            </Text>
+            <Text style={muted}>{formatYearMonth(cert.date, t)}</Text>
+          </View>
+        ));
+      }
+      case 'languages':
+        return (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {filledItems.languages(cv).map((l, i) => (
+              <View key={l.id} style={{ width: '50%', flexDirection: 'row', justifyContent: 'space-between', paddingRight: i % 2 === 0 ? 4 * MM : 0, paddingLeft: i % 2 === 1 ? 4 * MM : 0 }}>
+                <Text style={{ fontWeight: 600, color: ink }}>{l.name}</Text>
+                <Text style={{ color: '#737373' }}>{l.fluency}</Text>
+              </View>
+            ))}
+          </View>
+        );
+      default:
+        return <SectionBody c={c} section={key} />;
+    }
+  };
+
+  return (
+    <View>
+      {/* Full-width bar: pulled over the page's top and right padding (first page only). */}
+      <View style={{ marginTop: -14 * MM, marginRight: -16 * MM, height: 3.5 * MM, backgroundColor: c.accent, marginBottom: 9 * MM }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: indent }}>
+        {basics.photo ? (
+          <View style={{ padding: MM, borderWidth: 1.2 * MM, borderColor: c.accent, borderRadius: 20 * MM, marginRight: 5 * MM }}>
+            <Image src={basics.photo} style={{ width: 21.6 * MM, height: 21.6 * MM, borderRadius: 10.8 * MM, objectFit: 'cover' }} />
+          </View>
+        ) : (
+          <View style={{ width: 26 * MM, height: 26 * MM, borderRadius: 13 * MM, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', marginRight: 5 * MM }}>
+            <Text style={{ fontSize: F * 2.2, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>{initials(name)}</Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: F * 2.4, fontWeight: 800, color: ink, lineHeight: 1.25 }}>{name}</Text>
+          {basics.headline ? <Text style={{ fontSize: F * 1.15, fontWeight: 600, color: c.accent }}>{basics.headline}</Text> : null}
+          {contacts.length > 0 ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: F * 0.5 }}>
+              {contacts.map((entry) => (
+                <View key={entry.key} style={{ flexDirection: 'row', alignItems: 'center', marginRight: F * 1.1, marginBottom: F * 0.3 }}>
+                  <View style={{ marginRight: F * 0.4 }}>
+                    <PdfIcon name={contactIcon(entry.key)} size={F} color={c.accent} />
+                  </View>
+                  <Text style={{ fontSize: F * 0.92 }}>
+                    <Contact href={entry.href} text={entry.text} color="#404040" />
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      </View>
+
+      {visibleSections(c.cv).map((key) => (
+        <View key={key} style={{ marginTop: F * 1.3 }}>
+          <View minPresenceAhead={F * 4} style={{ flexDirection: 'row', marginBottom: F * 0.7 }}>
+            <Text
+              style={{ backgroundColor: c.accent, color: '#ffffff', fontWeight: 700, textTransform: 'uppercase', paddingVertical: F * 0.25, paddingLeft: indent, paddingRight: F * 1.1, borderTopRightRadius: F * 2, borderBottomRightRadius: F * 2 }}
+            >
+              {t.sections[key]}
+            </Text>
+          </View>
+          <View style={{ paddingLeft: indent }}>{body(key)}</View>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 /* ---------- Executive ---------- */

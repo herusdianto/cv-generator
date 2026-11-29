@@ -80,6 +80,10 @@
   --cv-arch: color-mix(in srgb, var(--cv-accent) 14%, #d3c9b6);
   --cv-arch-deep: color-mix(in srgb, var(--cv-accent) 22%, #9c8f78);
 }
+/* Ribbon: no left padding, so section ribbons can start at the page edge. */
+.cv-ribbon {
+  padding: 14mm 16mm 14mm 0;
+}
 /* Executive: generous margins. */
 .cv-executive {
   padding: 16mm 18mm;

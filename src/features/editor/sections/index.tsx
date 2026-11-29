@@ -170,7 +170,7 @@ function SkillLevelField({ index }: { index: number }) {
         <option value={4}>4</option>
         <option value={5}>5 – Expert</option>
       </select>
-      <p className="mt-1 text-xs text-neutral-500">Shown as a bar in the Wave template only.</p>
+      <p className="mt-1 text-xs text-neutral-500">Shown as a bar in Wave and as dots in Ribbon.</p>
     </div>
   );
 }

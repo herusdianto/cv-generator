@@ -8,6 +8,7 @@ import { ExecutiveTemplate } from './Executive';
 import { FrameTemplate } from './Frame';
 import { MinimalTemplate } from './Minimal';
 import { ModernTemplate } from './Modern';
+import { RibbonTemplate } from './Ribbon';
 import { SlateTemplate } from './Slate';
 import { StudioTemplate } from './Studio';
 import { TerminalTemplate } from './Terminal';
@@ -122,6 +123,13 @@ export const TEMPLATES: TemplateDefinition[] = [
     description: 'Code-editor look for developers',
     Component: TerminalTemplate,
     paperClassName: 'cv-sidebar cv-terminal',
+  },
+  {
+    key: 'ribbon',
+    name: 'Ribbon',
+    description: 'Ribbon headings, skill dots',
+    Component: RibbonTemplate,
+    paperClassName: 'cv-ribbon',
   },
 ];
 

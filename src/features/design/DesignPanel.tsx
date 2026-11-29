@@ -262,7 +262,27 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
   );
   return (
     <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
-      {template === 'executive' ? (
+      {template === 'ribbon' ? (
+        <div className="h-full space-y-1">
+          <div className="h-[3px]" style={{ background: accent }} />
+          <div className="flex items-center gap-1 px-1.5">
+            <div className="size-3 rounded-full" style={{ background: accent }} />
+            <div className="flex-1 space-y-0.5">
+              {line('70%', true)}
+              <div className="h-[2px] w-2/5 rounded-full" style={{ background: accent }} />
+            </div>
+          </div>
+          {[0, 1].map((i) => (
+            <div key={i} className="space-y-1">
+              <div className="h-[4px] w-2/5 rounded-r-full" style={{ background: accent }} />
+              <div className="space-y-1 pl-1.5">
+                {line('85%')}
+                {line('70%')}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : template === 'executive' ? (
         <div className="flex h-full flex-col items-center space-y-1 p-2">
           <div className="h-[4px] w-3/5 rounded-sm bg-neutral-700" />
           <div className="h-[2px] w-2/5" style={{ background: accent }} />

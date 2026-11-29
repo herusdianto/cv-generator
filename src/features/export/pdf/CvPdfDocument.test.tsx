@@ -46,6 +46,10 @@ describe('CvPdfDocument', () => {
     expect(pageCount(await render(longSample(template), `${template}-long`))).toBeGreaterThanOrEqual(2);
   });
 
+  it('keeps the long Bold CV on 2 pages (trailing margins must not push the last section over)', async () => {
+    expect(pageCount(await render(longSample('bold'), 'bold-long'))).toBe(2);
+  });
+
   it('renders a blank CV, Letter paper, Indonesian labels, and every font', async () => {
     const cv = createSampleCv();
     cv.meta.paperSize = 'Letter';

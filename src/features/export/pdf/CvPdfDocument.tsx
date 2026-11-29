@@ -643,6 +643,8 @@ function Bold({ c }: { c: Ctx }) {
   const last = words.length > 1 ? words.pop()! : words[0];
   const first = words.length > 0 && words[0] !== last ? words.join(' ') : '';
   const contacts = contactEntries(c.cv);
+  /** Space only *between* items: react-pdf counts a trailing margin when deciding whether a block still fits on the page. */
+  const gap = (i: number, count: number, size: number) => (i < count - 1 ? size : 0);
 
   const heading = (text: string, opts: { rule?: boolean; sparkle?: boolean } = {}) => (
     <View
@@ -676,15 +678,15 @@ function Bold({ c }: { c: Ctx }) {
     const { cv } = c;
     switch (key) {
       case 'experience':
-        return filledItems.experience(cv).map((e) => (
-          <View key={e.id} wrap={false} style={{ marginBottom: F }}>
+        return filledItems.experience(cv).map((e, i, all) => (
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, all.length, F) }}>
             {titleLine(e.position, [e.company, e.location].filter(Boolean).join(', '), formatDateRange(e.startDate, e.endDate, e.current, t))}
             {cleanList(e.highlights).length > 0 && <Bullets c={c} items={cleanList(e.highlights)} />}
           </View>
         ));
       case 'education':
-        return filledItems.education(cv).map((e) => (
-          <View key={e.id} wrap={false} style={{ marginBottom: F * 0.8 }}>
+        return filledItems.education(cv).map((e, i, all) => (
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, all.length, F * 0.8) }}>
             {titleLine(
               [e.degree, e.field].filter(Boolean).join(', '),
               [e.institution, e.gpa && `${t.gpa} ${e.gpa}`].filter(Boolean).join(', '),
@@ -693,14 +695,14 @@ function Bold({ c }: { c: Ctx }) {
           </View>
         ));
       case 'certifications':
-        return filledItems.certifications(cv).map((cert) => (
-          <View key={cert.id} wrap={false} style={{ marginBottom: F * 0.8 }}>
+        return filledItems.certifications(cv).map((cert, i, all) => (
+          <View key={cert.id} wrap={false} style={{ marginBottom: gap(i, all.length, F * 0.8) }}>
             {titleLine(cert.name, cert.issuer, formatYearMonth(cert.date, t))}
           </View>
         ));
       case 'projects':
-        return filledItems.projects(cv).map((p) => (
-          <View key={p.id} wrap={false} style={{ marginBottom: F * 0.8 }}>
+        return filledItems.projects(cv).map((p, i, all) => (
+          <View key={p.id} wrap={false} style={{ marginBottom: gap(i, all.length, F * 0.8) }}>
             {titleLine(p.name, p.url ? displayUrl(p.url) : '', '')}
             {p.description ? <Text>{p.description}</Text> : null}
             {cleanList(p.tech).length > 0 && <Text style={{ color: MUTED }}>{`${t.tech}: ${cleanList(p.tech).join(', ')}`}</Text>}
@@ -729,8 +731,8 @@ function Bold({ c }: { c: Ctx }) {
         {sections.includes('summary') ? (
           <Text style={{ marginBottom: F * 1.6, textAlign: 'justify' }}>{basics.summary.trim()}</Text>
         ) : null}
-        {main.map((key) => (
-          <View key={key} style={{ marginBottom: F * 1.6 }}>
+        {main.map((key, i) => (
+          <View key={key} style={{ marginTop: i > 0 ? F * 1.6 : 0 }}>
             {heading(t.sections[key], { rule: true, sparkle: true })}
             {mainBody(key)}
           </View>
@@ -759,8 +761,8 @@ function Bold({ c }: { c: Ctx }) {
           </View>
         )}
         {basics.photo ? <Image src={basics.photo} style={{ width: '100%', objectFit: 'cover', marginBottom: F * 1.8 }} /> : null}
-        {side.map((key) => (
-          <View key={key} style={{ marginBottom: F * 1.6 }}>
+        {side.map((key, i) => (
+          <View key={key} style={{ marginTop: i > 0 ? F * 1.6 : 0 }}>
             {heading(t.sections[key], { rule: true })}
             {sideBody(key)}
           </View>

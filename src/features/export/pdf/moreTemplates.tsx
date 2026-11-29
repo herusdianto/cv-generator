@@ -779,19 +779,24 @@ function Studio({ c, pageWidth }: { c: Ctx; pageWidth: number }) {
 
 const SERIF = 'Lora';
 
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '';
+  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0]];
+  return letters.map((w) => w[0]!.toUpperCase()).join('');
+}
+
 function Arch({ c }: { c: Ctx }) {
   const { basics } = c.cv;
   const { F, t } = c;
+  const page = mix(c.accent, '#f2ede5', 0.04);
   const tan = mix(c.accent, '#d3c9b6', 0.14);
-  const { sections, main } = columns(c, 'arch', ['summary']);
+  const deep = mix(c.accent, '#9c8f78', 0.22);
+  const { sections, side, main } = columns(c, 'arch', ['summary']);
   const contacts = contactEntries(c.cv);
+  const name = basics.fullName || t.yourName;
   const ink = '#171717';
-
-  const line = (key: string | number, text: ReactNode, strong = false) => (
-    <Text key={key} style={{ fontWeight: strong ? 400 : 300, color: strong ? ink : '#404040', marginBottom: F * 0.12 }}>
-      {text}
-    </Text>
-  );
+  const meta = { fontSize: F * 0.92, color: '#737373' };
 
   const body = (key: SectionKey): ReactNode => {
     const { cv } = c;
@@ -799,109 +804,130 @@ function Arch({ c }: { c: Ctx }) {
       case 'experience': {
         const items = filledItems.experience(cv);
         return items.map((e, i) => (
-          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.8) }}>
-            {line('d', formatDateRange(e.startDate, e.endDate, e.current, t))}
-            {e.company || e.location ? line('c', [e.company, e.location].filter(Boolean).join(', ')) : null}
-            {e.position ? line('p', e.position, true) : null}
-            {cleanList(e.highlights).map((h, k) => line(`h${k}`, h))}
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.9) }}>
+            <Text style={{ fontWeight: 600, color: ink }}>{e.position}</Text>
+            {e.company || e.location ? <Text>{[e.company, e.location].filter(Boolean).join(', ')}</Text> : null}
+            <Text style={meta}>{formatDateRange(e.startDate, e.endDate, e.current, t)}</Text>
+            {cleanList(e.highlights).length > 0 && <Bullets c={c} items={cleanList(e.highlights)} />}
           </View>
         ));
       }
       case 'education': {
         const items = filledItems.education(cv);
         return items.map((e, i) => (
-          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.6) }}>
-            {e.institution ? line('i', e.institution) : null}
-            {line('d', formatDateRange(e.startDate, e.endDate, false, t))}
-            {line('g', [e.degree, e.field].filter(Boolean).join(', '), true)}
-            {e.gpa ? line('gpa', `${t.gpa}: ${e.gpa}`) : null}
+          <View key={e.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.7) }}>
+            <Text style={{ fontWeight: 600, color: ink }}>{[e.degree, e.field].filter(Boolean).join(', ')}</Text>
+            {e.institution ? <Text>{e.institution}</Text> : null}
+            <Text style={meta}>
+              {[formatDateRange(e.startDate, e.endDate, false, t), e.gpa && `${t.gpa} ${e.gpa}`].filter(Boolean).join(' · ')}
+            </Text>
           </View>
         ));
       }
-      case 'skills':
-        return filledItems.skills(cv).map((s) =>
-          line(
-            s.id,
-            <>
-              {s.name ? <Text style={{ fontWeight: 400, color: ink }}>{`${s.name}: `}</Text> : null}
-              {cleanList(s.keywords).join(', ')}
-            </>,
-          ),
-        );
       case 'projects': {
         const items = filledItems.projects(cv);
         return items.map((p, i) => (
-          <View key={p.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.6) }}>
-            {line('n', p.name, true)}
-            {p.url ? line('u', displayUrl(p.url)) : null}
-            {p.description ? line('d', p.description) : null}
-            {cleanList(p.tech).length > 0 ? line('t', `${t.tech}: ${cleanList(p.tech).join(', ')}`) : null}
+          <View key={p.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.7) }}>
+            <Text style={{ fontWeight: 600, color: ink }}>{p.name}</Text>
+            {p.url ? <Text style={meta}>{displayUrl(p.url)}</Text> : null}
+            {p.description ? <Text>{p.description}</Text> : null}
+            {cleanList(p.tech).length > 0 ? <Text style={meta}>{`${t.tech}: ${cleanList(p.tech).join(', ')}`}</Text> : null}
           </View>
         ));
       }
       case 'certifications': {
         const items = filledItems.certifications(cv);
         return items.map((cert, i) => (
-          <View key={cert.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.5) }}>
-            {line('n', cert.name, true)}
-            {line('i', [cert.issuer, formatYearMonth(cert.date, t)].filter(Boolean).join(', '))}
+          <View key={cert.id} wrap={false} style={{ marginBottom: gap(i, items.length, F * 0.6) }}>
+            <Text style={{ fontWeight: 600, color: ink }}>{cert.name}</Text>
+            <Text style={meta}>{[cert.issuer, formatYearMonth(cert.date, t)].filter(Boolean).join(' · ')}</Text>
           </View>
         ));
       }
+      case 'skills':
+        return filledItems.skills(cv).map((s) => (
+          <Text key={s.id} style={{ marginBottom: F * 0.3 }}>
+            {s.name ? <Text style={{ fontWeight: 600, color: ink }}>{`${s.name}: `}</Text> : null}
+            {cleanList(s.keywords).join(', ')}
+          </Text>
+        ));
       case 'languages':
-        return filledItems.languages(cv).map((l) => line(l.id, l.fluency ? `${l.name} — ${l.fluency}` : l.name));
+        return filledItems.languages(cv).map((l) => (
+          <Text key={l.id} style={{ marginBottom: F * 0.2 }}>
+            <Text style={{ fontWeight: 600, color: ink }}>{l.name}</Text>
+            {l.fluency ? ` — ${l.fluency}` : ''}
+          </Text>
+        ));
       default:
         return <SectionBody c={c} section={key} />;
     }
   };
 
-  const heading = (title: string) => (
-    <Text minPresenceAhead={F * 3} style={{ fontFamily: SERIF, fontSize: F * 1.45, fontWeight: 700, color: ink, marginBottom: F * 0.5 }}>
-      {title}
-    </Text>
-  );
-
-  const blocks = [
-    ...main.map((key) => ({ key, title: t.sections[key], content: body(key) })),
+  const panelBlocks = [
+    ...(sections.includes('summary') ? [{ key: 'summary', title: t.sections.summary, content: <Text>{basics.summary.trim()}</Text> }] : []),
     ...(contacts.length
       ? [
           {
             key: 'contact',
             title: t.contact,
-            content: contacts.map((entry) => line(entry.key, <ContactText href={entry.href} text={entry.text} color="#404040" />)),
+            content: contacts.map((entry) => (
+              <Text key={entry.key} style={{ marginBottom: F * 0.2 }}>
+                <ContactText href={entry.href} text={entry.text} color="#262626" />
+              </Text>
+            )),
           },
         ]
       : []),
+    ...side.map((key) => ({ key, title: t.sections[key], content: body(key) })),
   ];
 
+  const photo = 48 * MM;
+  const ring = 1.6 * MM;
+
   return (
-    // Pulled up over the page's top padding so the circle bleeds off the page's top edge.
-    <View style={{ flexDirection: 'row', marginTop: -12 * MM }}>
-      <View style={{ width: '46%' }}>
-        <View style={{ position: 'absolute', top: -30 * MM, left: -24 * MM, width: 96 * MM, height: 96 * MM, borderRadius: 48 * MM, backgroundColor: tan }} />
-        <View style={{ paddingTop: 8 * MM, paddingLeft: 9 * MM }}>
-          {basics.photo ? <Photo src={basics.photo} size={56 * MM} /> : <View style={{ height: 56 * MM }} />}
-        </View>
-        <View style={{ paddingHorizontal: 9 * MM, paddingTop: 8 * MM }}>
-          <Text style={{ fontFamily: SERIF, fontSize: F * 1.9, fontWeight: 600, textTransform: 'uppercase', color: ink, lineHeight: 1.25 }}>
-            {basics.fullName || t.yourName}
-          </Text>
-          {basics.headline ? <Text style={{ fontFamily: SERIF, fontSize: F * 1.35, color: '#262626' }}>{basics.headline}</Text> : null}
-        </View>
-        {sections.includes('summary') ? (
-          <View
-            style={{ marginHorizontal: 6 * MM, marginTop: 8 * MM, backgroundColor: tan, borderTopLeftRadius: 40 * MM, borderTopRightRadius: 40 * MM, paddingHorizontal: 9 * MM, paddingTop: 14 * MM, paddingBottom: 10 * MM }}
-          >
-            <Text style={{ fontFamily: SERIF, fontSize: F * 1.35, fontWeight: 700, color: ink, marginBottom: F * 0.5 }}>{t.sections.summary}</Text>
-            <Text style={{ fontSize: F * 1.12, lineHeight: 1.3, color: '#262626' }}>{basics.summary.trim()}</Text>
+    // Pulled over the page's top padding. The panel is as tall as its content: making it fill the
+    // page (minHeight + flexGrow) sends react-pdf into an endless page-break loop on multi-page CVs.
+    <View style={{ flexDirection: 'row', marginTop: -12 * MM, color: '#404040' }}>
+      <View style={{ width: '42%', flexDirection: 'column' }}>
+        <View style={{ paddingTop: 14 * MM, paddingLeft: 9 * MM }}>
+          <View style={{ position: 'absolute', top: 8 * MM, left: 4 * MM, width: 56 * MM, height: 56 * MM, borderRadius: 28 * MM, backgroundColor: tan }} />
+          <View style={{ marginLeft: 5 * MM - ring, width: photo + 2 * ring, height: photo + 2 * ring, borderRadius: photo, backgroundColor: page, alignItems: 'center', justifyContent: 'center' }}>
+            {basics.photo ? (
+              <Photo src={basics.photo} size={photo} />
+            ) : (
+              <View style={{ width: photo, height: photo, borderRadius: photo / 2, backgroundColor: deep, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: SERIF, fontSize: F * 3.4, fontWeight: 600, color: '#ffffff', lineHeight: 1 }}>{initials(name)}</Text>
+              </View>
+            )}
           </View>
-        ) : null}
+        </View>
+        <View style={{ paddingHorizontal: 9 * MM, paddingTop: 9 * MM }}>
+          <Text style={{ fontFamily: SERIF, fontSize: F * 1.95, fontWeight: 600, textTransform: 'uppercase', color: ink, lineHeight: 1.25 }}>{name}</Text>
+          {basics.headline ? (
+            <Text style={{ fontFamily: SERIF, fontSize: F * 1.25, color: '#404040', marginTop: F * 0.15 }}>{basics.headline}</Text>
+          ) : null}
+        </View>
+        <View
+          style={{ marginHorizontal: 6 * MM, marginTop: 8 * MM, backgroundColor: tan, borderTopLeftRadius: 34 * MM, borderTopRightRadius: 34 * MM, paddingHorizontal: 8 * MM, paddingTop: 13 * MM, paddingBottom: 10 * MM, color: '#262626' }}
+        >
+          {panelBlocks.map((b, i) => (
+            <View key={b.key} style={{ marginTop: i > 0 ? F * 1.3 : 0 }}>
+              <Text minPresenceAhead={F * 3} style={{ fontFamily: SERIF, fontSize: F * 1.3, fontWeight: 700, color: ink, marginBottom: F * 0.4 }}>
+                {b.title}
+              </Text>
+              {b.content}
+            </View>
+          ))}
+        </View>
       </View>
-      <View style={{ width: '54%', paddingHorizontal: 8 * MM, paddingTop: 14 * MM }}>
-        {blocks.map((b, i) => (
-          <View key={b.key} style={{ marginTop: i > 0 ? F * 1.1 : 0 }}>
-            {heading(b.title)}
-            {b.content}
+      <View style={{ width: '58%', paddingHorizontal: 9 * MM, paddingTop: 16 * MM, paddingBottom: 16 * MM }}>
+        {main.map((key, i) => (
+          <View key={key} style={{ marginTop: i > 0 ? F * 1.4 : 0 }}>
+            <View minPresenceAhead={F * 4}>
+              <Text style={{ fontFamily: SERIF, fontSize: F * 1.45, fontWeight: 700, color: ink }}>{t.sections[key]}</Text>
+              <View style={{ width: 12 * MM, height: 0.6 * MM, backgroundColor: deep, marginTop: F * 0.45, marginBottom: F * 0.7 }} />
+            </View>
+            {body(key)}
           </View>
         ))}
       </View>

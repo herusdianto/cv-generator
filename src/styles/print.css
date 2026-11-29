@@ -78,6 +78,7 @@
   --cv-side-w: 100%;
   --cv-side-bg: color-mix(in srgb, var(--cv-accent) 4%, #f2ede5);
   --cv-arch: color-mix(in srgb, var(--cv-accent) 14%, #d3c9b6);
+  --cv-arch-deep: color-mix(in srgb, var(--cv-accent) 22%, #9c8f78);
 }
 /* Bold tints the whole page, using the same full-height layer at 100% width. */
 .cv-bold {

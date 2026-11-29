@@ -18,15 +18,18 @@ export default function App() {
 
   // `print-root` marks every ancestor of the CV paper so print CSS can flatten the layout.
   // Below `md`, Edit and Preview are tabs; both stay mounted so form state is kept.
+  // From `md` up the app fills the window and only the two columns scroll. Both columns are
+  // `relative` so absolutely positioned descendants (e.g. the visually hidden photo file input)
+  // stay inside them instead of stretching the page and making the whole window scroll.
   return (
-    <div className="print-root flex min-h-dvh flex-col bg-neutral-100 md:h-dvh">
+    <div className="print-root flex min-h-dvh flex-col bg-neutral-100 md:h-dvh md:overflow-hidden">
       <Toolbar cv={cv} />
       <main className="print-root flex min-h-0 flex-1 flex-col pb-14 md:flex-row md:pb-0">
         <section
           id="panel-edit"
           role="tabpanel"
           aria-label="Editor"
-          className={`${tab === 'edit' ? '' : 'hidden'} border-neutral-200 bg-white md:block md:w-[42%] md:max-w-xl md:overflow-y-auto md:border-r print:hidden`}
+          className={`${tab === 'edit' ? '' : 'hidden'} relative border-neutral-200 bg-white md:block md:w-[42%] md:max-w-xl md:overflow-y-auto md:border-r print:hidden`}
         >
           <Editor key={cv.id} />
         </section>
@@ -34,7 +37,7 @@ export default function App() {
           id="panel-preview"
           role="tabpanel"
           aria-label="Preview"
-          className={`${tab === 'preview' ? '' : 'hidden'} print-root min-w-0 flex-1 overflow-auto md:block print:block`}
+          className={`${tab === 'preview' ? '' : 'hidden'} print-root relative min-w-0 flex-1 overflow-auto md:block print:block`}
         >
           <Preview cv={cv} />
         </section>

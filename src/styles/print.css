@@ -84,6 +84,7 @@
   /* Flatten the app layout so only the paper flows across pages. */
   .print-root {
     display: block !important;
+    position: static !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import {
   newCertification,
@@ -146,9 +147,31 @@ export function SkillsSection() {
             placeholder="TypeScript, Go, SQL"
             hint="Separate with commas."
           />
+          <SkillLevelField index={i} />
         </div>
       )}
     />
+  );
+}
+
+function SkillLevelField({ index }: { index: number }) {
+  const { register } = useFormContext<CV>();
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="label">
+        Level (optional)
+      </label>
+      <select id={id} className="input" {...register(`skills.${index}.level`, { valueAsNumber: true })}>
+        <option value={0}>Not shown</option>
+        <option value={1}>1 – Basic</option>
+        <option value={2}>2</option>
+        <option value={3}>3 – Good</option>
+        <option value={4}>4</option>
+        <option value={5}>5 – Expert</option>
+      </select>
+      <p className="mt-1 text-xs text-neutral-500">Shown as a bar in the Wave template only.</p>
+    </div>
   );
 }
 

@@ -39,6 +39,13 @@ describe('parseCvJson', () => {
     expect(result.ok && result.cv.meta.theme.lineHeight).toBe(1.45);
   });
 
+  it('upgrades files saved before skill levels existed', () => {
+    const old = JSON.parse(serializeCv(createSampleCv()));
+    for (const skill of old.skills) delete skill.level;
+    const result = parseCvJson(JSON.stringify(old));
+    expect(result.ok && result.cv.skills.every((s) => s.level === 0)).toBe(true);
+  });
+
   it('drops unknown keys', () => {
     const result = parseCvJson(JSON.stringify({ ...createEmptyCv(), extra: true }));
     expect(result.ok && 'extra' in result.cv).toBe(false);

@@ -18,7 +18,7 @@ A static web app (no backend) for building a CV through a form, seeing a live pr
 | Per-section CV form | Personal info, summary, work experience, education, skills, projects, certifications, languages, links |
 | Dynamic items | Add, remove, and reorder items (drag & drop) in each section |
 | Live preview | A4 view next to the form, updates as you type |
-| 5 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page) |
+| 6 templates | *Classic* (single column, ATS-friendly), *Modern* (tinted sidebar), *Minimal* (labels in the margin), *Timeline* (dark sidebar, experience as a timeline), *Bold* (large name and headings on a tinted page), *Wave* (dark page, curved header, skill bars) |
 | PDF export | A4/Letter size, clean margins, selectable text |
 | Autosave | To `localStorage`, so data survives a page reload |
 | JSON import/export | Backup and moving between devices |
@@ -116,7 +116,7 @@ interface CV {
   id: string;
   meta: {
     title: string;
-    template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold';
+    template: 'classic' | 'modern' | 'minimal' | 'timeline' | 'bold' | 'wave';
     paperSize: 'A4' | 'Letter';
     theme: { accent: string; font: string; fontSize: number; lineHeight: number };  // fontSize in pt
     sectionOrder: SectionKey[];
@@ -139,7 +139,7 @@ interface CV {
     id: string; institution: string; degree: string; field: string;
     startDate: string; endDate: string; gpa: string;
   }[];
-  skills: { id: string; name: string; keywords: string[] }[];
+  skills: { id: string; name: string; keywords: string[]; level: number }[];  // level 0 = hidden, 1–5 = bar (Wave)
   projects: { id: string; name: string; description: string; url: string; tech: string[] }[];
   certifications: { id: string; name: string; issuer: string; date: string; url: string }[];
   languages: { id: string; name: string; fluency: string }[];
@@ -150,7 +150,7 @@ type SectionKey =
   | 'projects' | 'certifications' | 'languages';
 ```
 
-The same Zod schema validates both the form and imported JSON files. Additive changes within format v1 (such as `lineHeight`) are filled in by `migrateCv()` before validation, so older saved data and JSON files keep loading. Data in `localStorage` that still doesn't match is copied to `cv-generator-backup` instead of being overwritten.
+The same Zod schema validates both the form and imported JSON files. Additive changes within format v1 (such as `lineHeight` and skill `level`) are filled in by `migrateCv()` before validation, so older saved data and JSON files keep loading. Data in `localStorage` that still doesn't match is copied to `cv-generator-backup` instead of being overwritten.
 
 ## 7. Folder Structure
 
@@ -186,7 +186,7 @@ cv-generator/
     │   │   ├── sections.ts       # filled items, visible section order
     │   │   ├── shared.tsx        # section bodies reused by templates
     │   │   ├── icons.ts, Icon.tsx # small icons shared with the PDF
-    │   │   ├── Classic.tsx, Modern.tsx, Minimal.tsx, Timeline.tsx, Bold.tsx
+    │   │   ├── Classic.tsx, Modern.tsx, Minimal.tsx, Timeline.tsx, Bold.tsx, Wave.tsx
     │   ├── export/
     │   │   ├── printPdf.ts       # option A + PDF file name on beforeprint
     │   │   ├── pdf/              # option B: react-pdf templates, fonts, download (lazy-loaded)

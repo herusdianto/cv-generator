@@ -5,6 +5,7 @@ import { ClassicTemplate } from './Classic';
 import { MinimalTemplate } from './Minimal';
 import { ModernTemplate } from './Modern';
 import { TimelineTemplate } from './Timeline';
+import { WaveTemplate } from './Wave';
 
 export interface TemplateDefinition {
   key: TemplateKey;
@@ -50,6 +51,13 @@ export const TEMPLATES: TemplateDefinition[] = [
     description: 'Big name and headings on a tinted page',
     Component: BoldTemplate,
     paperClassName: 'cv-pad cv-sidebar cv-bold',
+  },
+  {
+    key: 'wave',
+    name: 'Wave',
+    description: 'Dark page, curved header, skill bars',
+    Component: WaveTemplate,
+    paperClassName: 'cv-sidebar cv-wave',
   },
 ];
 

@@ -7,6 +7,7 @@ export const SIDEBAR_SECTIONS: Partial<Record<TemplateKey, readonly SectionKey[]
   modern: ['skills', 'languages', 'certifications'],
   timeline: ['education', 'skills', 'languages', 'certifications'],
   bold: ['skills', 'languages'],
+  wave: ['skills', 'languages', 'certifications'],
 };
 
 export interface ContactEntry {
@@ -28,6 +29,9 @@ export function contactEntries(cv: CV): ContactEntry[] {
   }
   return entries;
 }
+
+/** Two-column contact grids give long entries (usually the email) a full row. */
+export const isLongContact = (entry: ContactEntry) => entry.text.length > 18;
 
 /** Items worth printing in each list section (blank items added in the editor are skipped). */
 export const filledItems = {

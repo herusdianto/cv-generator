@@ -36,7 +36,7 @@ export function DesignPanel({ meta }: { meta: CVMeta }) {
 
       <fieldset>
         <legend className="label">Template</legend>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-3 gap-2">
           {TEMPLATES.map((tpl) => {
             const active = tpl.key === meta.template;
             return (
@@ -262,7 +262,28 @@ function TemplateThumb({ template, accent }: { template: TemplateKey; accent: st
   );
   return (
     <div aria-hidden className="aspect-[4/3] overflow-hidden rounded border border-neutral-200 bg-white">
-      {template === 'timeline' ? (
+      {template === 'wave' ? (
+        <div className="relative h-full" style={{ background: `color-mix(in srgb, ${accent} 22%, #0f1a1f)` }}>
+          <div className="h-[30%] rounded-b-[50%_20%]" style={{ background: accent }}>
+            <div className="h-[55%] rounded-b-[50%_35%] pt-1.5" style={{ background: `color-mix(in srgb, ${accent} 72%, #fff)` }}>
+              <div className="mx-auto h-[3px] w-1/2 rounded-full bg-white/90" />
+            </div>
+          </div>
+          <div className="absolute top-[24%] left-1/2 size-3 -translate-x-1/2 rounded-full bg-white/70" style={{ boxShadow: `0 0 0 2px ${accent}` }} />
+          <div className="grid grid-cols-[62%_38%] gap-1 p-1.5 pt-3">
+            <div className="space-y-1">
+              <div className="h-[3px] w-1/2 rounded-full" style={{ background: `color-mix(in srgb, ${accent} 50%, #fff)` }} />
+              <div className="h-[3px] w-11/12 rounded-full bg-white/30" />
+              <div className="h-[3px] w-4/5 rounded-full bg-white/30" />
+            </div>
+            <div className="space-y-1">
+              <div className="h-[3px] w-full rounded-full bg-white/30" />
+              <div className="h-[2px] w-4/5" style={{ background: `color-mix(in srgb, ${accent} 50%, #fff)` }} />
+              <div className="h-[2px] w-3/5" style={{ background: `color-mix(in srgb, ${accent} 50%, #fff)` }} />
+            </div>
+          </div>
+        </div>
+      ) : template === 'timeline' ? (
         <div className="grid h-full grid-cols-[36%_64%]">
           <div className="space-y-1 p-1.5" style={{ background: `color-mix(in srgb, ${accent} 55%, #0f172a)` }}>
             <div className="mx-auto size-3 rounded-full bg-white/80" />

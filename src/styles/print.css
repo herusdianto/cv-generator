@@ -29,6 +29,15 @@
   --cv-side-bg: color-mix(in srgb, var(--cv-accent) 55%, #0f172a);
   --cv-dark: var(--cv-side-bg);
 }
+/* Wave: dark page with accent-colored header bands. */
+.cv-wave {
+  padding: 12mm 0;
+  --cv-side-w: 100%;
+  --cv-side-bg: color-mix(in srgb, var(--cv-accent) 22%, #0f1a1f);
+  --cv-wave-1: color-mix(in srgb, var(--cv-accent) 72%, #fff);
+  --cv-wave-2: var(--cv-accent);
+  --cv-wave-hi: color-mix(in srgb, var(--cv-accent) 50%, #fff);
+}
 /* Bold tints the whole page, using the same full-height layer at 100% width. */
 .cv-bold {
   --cv-side-w: 100%;

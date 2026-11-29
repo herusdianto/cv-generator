@@ -12,7 +12,7 @@ export const SECTION_KEYS = [
   'languages',
 ] as const;
 
-export const TEMPLATE_KEYS = ['classic', 'modern', 'minimal', 'timeline', 'bold'] as const;
+export const TEMPLATE_KEYS = ['classic', 'modern', 'minimal', 'timeline', 'bold', 'wave'] as const;
 export const PAPER_SIZES = ['A4', 'Letter'] as const;
 
 export const sectionKeySchema = z.enum(SECTION_KEYS);
@@ -68,7 +68,13 @@ export const educationSchema = z.object({
   gpa: z.string(),
 });
 
-export const skillSchema = z.object({ id, name: z.string(), keywords: z.array(z.string()) });
+export const skillSchema = z.object({
+  id,
+  name: z.string(),
+  keywords: z.array(z.string()),
+  /** 0 = no level shown; 1–5 draws a bar in templates that support it (Wave). */
+  level: z.number().int().min(0).max(5),
+});
 
 export const projectSchema = z.object({
   id,
@@ -134,9 +140,17 @@ export const DEFAULT_LINE_HEIGHT = 1.45;
  */
 export function migrateCv(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
-  const theme = (raw as { meta?: { theme?: Record<string, unknown> } }).meta?.theme;
+  const cv = raw as { meta?: { theme?: Record<string, unknown> }; skills?: unknown };
+  const theme = cv.meta?.theme;
   if (theme && typeof theme === 'object' && theme.lineHeight === undefined) {
     theme.lineHeight = DEFAULT_LINE_HEIGHT;
+  }
+  if (Array.isArray(cv.skills)) {
+    for (const skill of cv.skills) {
+      if (skill && typeof skill === 'object' && (skill as { level?: unknown }).level === undefined) {
+        (skill as { level: number }).level = 0;
+      }
+    }
   }
   return raw;
 }

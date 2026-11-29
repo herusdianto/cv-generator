@@ -64,9 +64,9 @@ export function createSampleCv(): CV {
       },
     ],
     skills: [
-      { id: newId(), name: 'Languages', keywords: ['TypeScript', 'Go', 'Python', 'SQL'] },
-      { id: newId(), name: 'Frameworks', keywords: ['React', 'Node.js', 'Express'] },
-      { id: newId(), name: 'Tools', keywords: ['PostgreSQL', 'Docker', 'Kubernetes', 'AWS'] },
+      { id: newId(), name: 'Languages', keywords: ['TypeScript', 'Go', 'Python', 'SQL'], level: 5 },
+      { id: newId(), name: 'Frameworks', keywords: ['React', 'Node.js', 'Express'], level: 4 },
+      { id: newId(), name: 'Tools', keywords: ['PostgreSQL', 'Docker', 'Kubernetes', 'AWS'], level: 4 },
     ],
     projects: [
       {

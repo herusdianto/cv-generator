@@ -4,7 +4,7 @@ import { getDictionary, type CvDictionary } from '../../../i18n';
 import { cleanList, displayUrl, formatDateRange, formatYearMonth } from '../../../lib/format';
 import type { CV, SectionKey } from '../../../types/cv';
 import { contactIcon, ICONS, type IconName } from '../../templates/icons';
-import { contactEntries, filledItems, SIDEBAR_SECTIONS, visibleSections } from '../../templates/sections';
+import { contactEntries, filledItems, isLongContact, SIDEBAR_SECTIONS, visibleSections } from '../../templates/sections';
 import { PDF_FONT_PACKAGES } from './fonts';
 
 /*
@@ -59,7 +59,12 @@ export function CvPdfDocument({ cv }: { cv: CV }) {
       producer="CV Generator"
       language={cv.meta.locale}
     >
-      {template === 'timeline' ? (
+      {template === 'wave' ? (
+        <Page size={size} style={{ ...pageStyle, paddingVertical: 12 * MM }}>
+          <View fixed style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: waveColors(c.accent).page }} />
+          <Wave c={c} pageWidth={size === 'LETTER' ? 612 : 595.28} />
+        </Page>
+      ) : template === 'timeline' ? (
         <Page size={size} style={{ ...pageStyle, paddingVertical: 12 * MM }}>
           <View
             fixed
@@ -265,6 +270,188 @@ function Minimal({ c }: { c: Ctx }) {
         </View>
       ))}
     </>
+  );
+}
+
+const waveColors = (accent: string) => {
+  const page = mix(accent, '#0f1a1f', 0.22);
+  return {
+    page,
+    band1: mix(accent, '#ffffff', 0.72),
+    band2: accent,
+    hi: mix(accent, '#ffffff', 0.5),
+    text: mix('#ffffff', page, 0.75),
+    faint: mix('#ffffff', page, 0.55),
+  };
+};
+
+function Wave({ c, pageWidth }: { c: Ctx; pageWidth: number }) {
+  const { basics } = c.cv;
+  const { F, t } = c;
+  const col = waveColors(c.accent);
+  const sections = visibleSections(c.cv);
+  const sideKeys = SIDEBAR_SECTIONS.wave ?? [];
+  const side = sections.filter((k) => sideKeys.includes(k));
+  const main = sections.filter((k) => !sideKeys.includes(k) && k !== 'summary');
+  const contacts = contactEntries(c.cv);
+  const photo = 26 * MM;
+  const ring = 2 * MM;
+
+  // The strips overlap the bands by 1pt and paint their own background, so no hairline seam shows.
+  const curve = (d: string, height: number, background?: string) => (
+    <Svg viewBox="0 0 210 10" preserveAspectRatio="none" style={{ width: pageWidth, height, marginVertical: -1 }}>
+      {background ? <Rect x={0} y={-1} width={210} height={12} fill={background} /> : null}
+      <Path d={d} fill={col.band2} />
+    </Svg>
+  );
+
+  const section = (key: string, title: string, body: ReactNode) => (
+    <View key={key} style={{ marginBottom: F * 1.5 }}>
+      <Text minPresenceAhead={F * 3} style={{ fontSize: F * 1.05, fontWeight: 700, textTransform: 'uppercase', color: col.hi, marginBottom: F * 0.8 }}>
+        {title}
+      </Text>
+      {body}
+    </View>
+  );
+
+  const itemTitle = (parts: string[]) => (
+    <Text style={{ fontSize: F * 0.95, fontWeight: 600, textTransform: 'uppercase', color: '#ffffff' }}>{parts.filter(Boolean).join(' – ')}</Text>
+  );
+
+  const mainBody = (key: SectionKey): ReactNode => {
+    const { cv } = c;
+    switch (key) {
+      case 'experience':
+        return filledItems.experience(cv).map((e) => {
+          const dates = formatDateRange(e.startDate, e.endDate, e.current, t);
+          return (
+            <View key={e.id} wrap={false} style={{ marginBottom: F * 1.1 }}>
+              {itemTitle([e.position, dates && `(${dates})`, [e.company, e.location].filter(Boolean).join(', ')])}
+              {cleanList(e.highlights).length > 0 && <Bullets c={c} items={cleanList(e.highlights)} />}
+            </View>
+          );
+        });
+      case 'education':
+        return filledItems.education(cv).map((e) => {
+          const dates = formatDateRange(e.startDate, e.endDate, false, t);
+          return (
+            <View key={e.id} wrap={false} style={{ marginBottom: F * 0.9 }}>
+              {itemTitle([[e.degree, e.field].filter(Boolean).join(', '), dates && `(${dates})`, e.institution])}
+              {e.gpa ? <Text style={{ marginTop: F * 0.2 }}>{`${t.gpa}: ${e.gpa}`}</Text> : null}
+            </View>
+          );
+        });
+      case 'projects':
+        return filledItems.projects(cv).map((p) => (
+          <View key={p.id} wrap={false} style={{ marginBottom: F * 0.9 }}>
+            {itemTitle([p.name, p.url ? displayUrl(p.url) : ''])}
+            {p.description ? <Text style={{ marginTop: F * 0.2 }}>{p.description}</Text> : null}
+            {cleanList(p.tech).length > 0 && <Text style={{ color: col.faint }}>{`${t.tech}: ${cleanList(p.tech).join(', ')}`}</Text>}
+          </View>
+        ));
+      default:
+        return <SectionBody c={c} section={key} />;
+    }
+  };
+
+  const sideBody = (key: SectionKey): ReactNode => {
+    const { cv } = c;
+    switch (key) {
+      case 'skills':
+        return filledItems.skills(cv).map((s) => (
+          <View key={s.id} wrap={false} style={{ marginBottom: F * 0.9 }}>
+            {s.name ? <Text style={{ fontSize: F * 0.85, fontWeight: 600, textTransform: 'uppercase', color: '#ffffff' }}>{s.name}</Text> : null}
+            {s.level > 0 && (
+              <View style={{ marginTop: F * 0.3, height: F * 0.3, backgroundColor: mix('#000000', col.page, 0.4) }}>
+                <View style={{ width: `${s.level * 20}%`, height: '100%', backgroundColor: col.hi }} />
+              </View>
+            )}
+            {cleanList(s.keywords).length > 0 && (
+              <Text style={{ marginTop: F * 0.3, fontSize: F * 0.92 }}>{cleanList(s.keywords).join(', ')}</Text>
+            )}
+          </View>
+        ));
+      case 'languages':
+        return filledItems.languages(cv).map((l) => (
+          <Text key={l.id} style={{ marginBottom: F * 0.25 }}>
+            <Text style={{ fontWeight: 600, color: '#ffffff' }}>{l.name}</Text>
+            {l.fluency ? ` — ${l.fluency}` : ''}
+          </Text>
+        ));
+      case 'certifications':
+        return filledItems.certifications(cv).map((cert) => (
+          <View key={cert.id} wrap={false} style={{ marginBottom: F * 0.7 }}>
+            <Text style={{ fontWeight: 600, color: '#ffffff' }}>{cert.name}</Text>
+            <Text>{[cert.issuer, formatYearMonth(cert.date, t)].filter(Boolean).join(' · ')}</Text>
+          </View>
+        ));
+      default:
+        return <SectionBody c={c} section={key} />;
+    }
+  };
+
+  return (
+    <View style={{ color: col.text }}>
+      {/* Pulled up over the page's top padding so the header reaches the page edge. */}
+      <View style={{ marginTop: -12 * MM, color: '#ffffff' }}>
+        <View style={{ backgroundColor: col.band1, paddingTop: 10 * MM, paddingBottom: 3 * MM, paddingHorizontal: 12 * MM, alignItems: 'center' }}>
+          <Text style={{ fontSize: F * 2.4, fontWeight: 700, textTransform: 'uppercase', lineHeight: 1.25, textAlign: 'center' }}>
+            {basics.fullName || t.yourName}
+          </Text>
+          {basics.headline ? (
+            <Text style={{ fontSize: F * 0.95, textTransform: 'uppercase', marginTop: F * 0.2, textAlign: 'center' }}>{basics.headline}</Text>
+          ) : null}
+        </View>
+        {curve('M0 10 Q105 -6 210 10 Z', 7 * MM, col.band1)}
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: col.band2,
+            paddingHorizontal: 12 * MM,
+            paddingTop: 1 * MM,
+            paddingBottom: (basics.photo ? 7 : 4) * MM,
+            fontSize: F * 0.92,
+          }}
+        >
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            {sections.includes('summary') ? <Text>{basics.summary.trim()}</Text> : null}
+          </View>
+          <View style={{ width: 0.75, backgroundColor: mix('#ffffff', col.band2, 0.5), marginHorizontal: 6 * MM }} />
+          <View style={{ flex: 1.1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center' }}>
+            {contacts.map((entry) => (
+              <View
+                key={entry.key}
+                style={{ width: isLongContact(entry) ? '100%' : '50%', flexDirection: 'row', marginVertical: F * 0.35, paddingRight: 2 * MM }}
+              >
+                <View style={{ marginTop: F * 0.15, marginRight: F * 0.6 }}>
+                  <PdfIcon name={contactIcon(entry.key)} size={F * 1.05} color="#ffffff" />
+                </View>
+                <Text style={{ flex: 1 }}>
+                  {entry.href ? (
+                    <Link src={entry.href} style={{ ...link, color: '#ffffff' }}>
+                      {entry.text}
+                    </Link>
+                  ) : (
+                    entry.text
+                  )}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+        {curve('M0 -1 H210 V9 Q105 -3 0 9 Z', 8 * MM)}
+        {basics.photo ? (
+          <View style={{ alignSelf: 'center', marginTop: -0.4 * (photo + 2 * ring), borderRadius: photo / 2 + ring, borderWidth: ring, borderColor: col.band2 }}>
+            <Photo src={basics.photo} size={photo} />
+          </View>
+        ) : null}
+      </View>
+
+      <View style={{ flexDirection: 'row', paddingHorizontal: 12 * MM, paddingTop: basics.photo ? 4 * MM : 6 * MM }}>
+        <View style={{ flex: 1, marginRight: 9 * MM }}>{main.map((key) => section(key, t.sections[key], mainBody(key)))}</View>
+        <View style={{ width: '31%' }}>{side.map((key) => section(key, t.sections[key], sideBody(key)))}</View>
+      </View>
+    </View>
   );
 }
 

@@ -72,7 +72,7 @@ export const newEducation = (): Education => ({
   gpa: '',
 });
 
-export const newSkill = (): Skill => ({ id: newId(), name: '', keywords: [] });
+export const newSkill = (): Skill => ({ id: newId(), name: '', keywords: [], level: 0 });
 
 export const newProject = (): Project => ({
   id: newId(),

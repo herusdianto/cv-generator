@@ -2,6 +2,8 @@
 
 A static web app for building a CV in the browser and exporting it to PDF. There is no backend: your data stays in your browser's `localStorage`. It can be installed as an app and works offline.
 
+**Try it:** [herusdianto.github.io/cv-generator](https://herusdianto.github.io/cv-generator/)
+
 ## Getting started
 
 ```bash
